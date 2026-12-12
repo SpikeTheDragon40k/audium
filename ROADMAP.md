@@ -583,3 +583,12 @@ Still not verified by a person: everything listed under "Not verified" above (re
 
 ### 1.1.2 (released 2026-11-23)
 The review fixes above. Version set in CMake, Cargo, both PKGBUILDs, the spec, `.SRCINFO` and AppStream (with release notes). To release, the maintainer runs: `git tag -a v1.1.2 -m 'Audium 1.1.2'`, then `scripts/release.sh 1.1.2` (it asks before pushing the tag and publishing). Then, when the AUR accepts submissions again, push `dist/1.1.2/aur/` instead of the 1.1.1 files.
+
+### After 1.1.2: features (2026-12-12)
+- **Books tab filter:** all, not started, in progress or finished, keeping the chosen sort (new `BookFilter` variants; the Home tab's lists keep their own order). The tab bar and the empty-library message now use the library's book count, so an empty search or filter result no longer looks like an empty library. Tests: storage filters; `test_bridge` switches the filter; `test_layout` caught the boxes pushing the view buttons off a narrow window, fixed.
+- **Log file:** `~/.local/state/audium/audium.log` with Qt/QML and Rust messages; at start, a log over 1 MiB is kept as `audium.log.1`. `LibraryController.open` takes the path; tests pass an empty one. Checked by hand with isolated XDG folders: both kinds of messages written, rotation works.
+- **Translations:** `scripts/update-translations.sh` writes `po/audium.pot` (C++ and QML) and updates `po/<language>/audium.po`; CMake compiles and installs them (`ki18n_install`). Checked with a throwaway language: a translated tab title showed in the window.
+
+Open:
+- **Rust messages** (scan status, some errors) are not translatable. When the first translation arrives: either format them in QML from codes, or mark them for xgettext's Rust support and look them up with `dgettext` (FFI, needs an `unsafe` justification).
+- **The RPM spec** lists its files explicitly: the first translation needs `%find_lang audium` and `-f audium.lang` in `%files`, or `rpmbuild` stops on unpackaged files.

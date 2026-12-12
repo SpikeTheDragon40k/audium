@@ -54,6 +54,9 @@ cxx_qt_import_qml_module(audium_bridge_qml
 
 add_subdirectory(app)
 
+# Translations: po/<language>/audium.po (scripts/update-translations.sh).
+ki18n_install(po)
+
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(app/tests)
