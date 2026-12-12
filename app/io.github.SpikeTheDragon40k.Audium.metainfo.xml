@@ -75,6 +75,16 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.2.0" date="2026-12-12">
+      <description>
+        <p>Italian translation, a Books filter and a log file.</p>
+        <ul>
+          <li>New: Italian translation</li>
+          <li>New: show all, not started, in progress or finished books</li>
+          <li>New: a log file in ~/.local/state/audium/ for problem reports</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.2" date="2026-11-23">
       <description>
         <p>Fixes and a Narrators tab.</p>
