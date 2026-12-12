@@ -1,0 +1,1248 @@
+# Italian translations for audium package.
+# Copyright (C) 2026 THE audium'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the audium package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: audium\n"
+"Report-Msgid-Bugs-To: https://github.com/SpikeTheDragon40k/audium/issues\n"
+"POT-Creation-Date: 2026-12-12 22:41+0100\n"
+"PO-Revision-Date: 2026-12-12 22:41+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: app/qml/Main.qml:101
+msgid "Bookmark added"
+msgstr "Segnalibro aggiunto"
+
+#: app/qml/Main.qml:103
+msgid "Play a book from your library to add bookmarks."
+msgstr "Riproduci un libro della tua libreria per aggiungere segnalibri."
+
+#: app/qml/Main.qml:134
+msgctxt "@title:window %1 is the current track"
+msgid "%1 — Audium"
+msgstr "%1 — Audium"
+
+#: app/qml/Main.qml:135
+msgctxt "@title:window"
+msgid "Audium"
+msgstr "Audium"
+
+#: app/qml/components/BookList.qml:53
+msgctxt "@info authors · series"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: app/qml/components/BookList.qml:60
+msgctxt "@info"
+msgid "Unavailable"
+msgstr "Non disponibile"
+
+#: app/qml/components/BookList.qml:61 app/qml/pages/BookDetailsPage.qml:302
+msgctxt "@info"
+msgid "Finished"
+msgstr "Finito"
+
+#: app/qml/components/BookList.qml:62
+#, javascript-format
+msgctxt "@info percentage listened"
+msgid "%1%"
+msgstr "%1%"
+
+#: app/qml/components/BookTile.qml:22
+msgid "%1 (unavailable)"
+msgstr "%1 (non disponibile)"
+
+#: app/qml/components/BookTile.qml:41
+msgctxt "@info:tooltip"
+msgid "Finished"
+msgstr "Finito"
+
+#: app/qml/components/Bookshelf.qml:40
+msgctxt "@title:group"
+msgid "Not in a Series"
+msgstr "Senza serie"
+
+#: app/qml/components/DailyChart.qml:86
+msgctxt "@info:tooltip date: listening time"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: app/qml/components/GroupGrid.qml:67
+msgctxt "@info"
+msgid "%1 book"
+msgid_plural "%1 books"
+msgstr[0] "%1 libro"
+msgstr[1] "%1 libri"
+
+#: app/qml/components/MiniPlayer.qml:27 app/qml/pages/NowPlayingPage.qml:125
+msgctxt "@action:button"
+msgid "Back %1 s"
+msgstr "Indietro %1 s"
+
+#: app/qml/components/MiniPlayer.qml:37 app/qml/pages/NowPlayingPage.qml:136
+msgctxt "@action:button"
+msgid "Pause"
+msgstr "Pausa"
+
+#: app/qml/components/MiniPlayer.qml:37 app/qml/pages/BookDetailsPage.qml:312
+#: app/qml/pages/NowPlayingPage.qml:136
+msgctxt "@action:button"
+msgid "Play"
+msgstr "Riproduci"
+
+#: app/qml/components/MiniPlayer.qml:48 app/qml/pages/NowPlayingPage.qml:144
+msgctxt "@action:button"
+msgid "Forward %1 s"
+msgstr "Avanti %1 s"
+
+#: app/qml/components/MiniPlayer.qml:68 app/src/integration/tray.cpp:102
+msgctxt "@info book title — chapter"
+msgid "%1 — %2"
+msgstr "%1 — %2"
+
+#: app/qml/components/MiniPlayer.qml:77
+msgctxt "@info position / duration"
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+#: app/qml/components/MiniPlayer.qml:94
+msgctxt "@info playback speed"
+msgid "%1×"
+msgstr "%1×"
+
+#: app/qml/components/ProgressLine.qml:17
+#, javascript-format
+msgctxt "@info accessible name"
+msgid "%1% listened"
+msgstr "%1% ascoltato"
+
+#: app/qml/components/ReviewReasons.js:7
+msgid "No title found"
+msgstr "Nessun titolo trovato"
+
+#: app/qml/components/ReviewReasons.js:8
+msgid "No author found"
+msgstr "Nessun autore trovato"
+
+#: app/qml/components/ReviewReasons.js:9
+msgid "Title guessed from the folder or file name"
+msgstr "Titolo dedotto dal nome della cartella o del file"
+
+#: app/qml/components/ReviewReasons.js:10
+msgid "Author guessed from the folder or file name"
+msgstr "Autore dedotto dal nome della cartella o del file"
+
+#: app/qml/components/ReviewReasons.js:11
+msgid "Split from a folder with several albums"
+msgstr "Separato da una cartella con più album"
+
+#: app/qml/components/ReviewReasons.js:12
+msgid "Split from a folder by file names"
+msgstr "Separato da una cartella in base ai nomi dei file"
+
+#: app/qml/components/ReviewReasons.js:13
+msgid "Track numbers are missing or duplicated"
+msgstr "Numeri di traccia mancanti o duplicati"
+
+#: app/qml/components/ReviewReasons.js:14
+msgid "Some files in the folder could not be read"
+msgstr "Alcuni file della cartella non sono leggibili"
+
+#: app/qml/components/SleepTimerButton.qml:15
+msgctxt "@info sleep timer"
+msgid "End of chapter"
+msgstr "Fine del capitolo"
+
+#: app/qml/components/SleepTimerButton.qml:19
+msgctxt "@action:button"
+msgid "Sleep Timer"
+msgstr "Timer di spegnimento"
+
+#: app/qml/components/SleepTimerButton.qml:27
+msgctxt "@info:tooltip"
+msgid "Fading out — move the mouse or press a key to keep listening"
+msgstr "Dissolvenza in corso — muovi il mouse o premi un tasto per continuare ad ascoltare"
+
+#: app/qml/components/SleepTimerButton.qml:28
+msgctxt "@info:tooltip"
+msgid "Sleep timer"
+msgstr "Timer di spegnimento"
+
+#: app/qml/components/SleepTimerButton.qml:38
+msgctxt "@action:inmenu"
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuto"
+msgstr[1] "%1 minuti"
+
+#: app/qml/components/SleepTimerButton.qml:43
+msgctxt "@action:inmenu"
+msgid "End of Chapter"
+msgstr "Fine del capitolo"
+
+#: app/qml/components/SleepTimerButton.qml:53
+msgctxt "@action:inmenu"
+msgid "Turn Off Sleep Timer"
+msgstr "Disattiva il timer di spegnimento"
+
+#: app/qml/components/TimeFormat.js:21
+msgctxt "@info duration under a minute"
+msgid "< 1 min"
+msgstr "< 1 min"
+
+#: app/qml/components/TimeFormat.js:26
+msgctxt "@info duration in minutes"
+msgid "%1 min"
+msgstr "%1 min"
+
+#: app/qml/components/TimeFormat.js:28
+msgctxt "@info duration in hours and minutes"
+msgid "%1 h %2 min"
+msgstr "%1 h %2 min"
+
+#: app/qml/pages/BookDetailsPage.qml:49
+msgctxt "@title"
+msgid "Book"
+msgstr "Libro"
+
+#: app/qml/pages/BookDetailsPage.qml:54 app/qml/pages/BooksPage.qml:30
+#: app/qml/pages/NeedsReviewPage.qml:31 app/qml/pages/NowPlayingPage.qml:24
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Chiudi"
+
+#: app/qml/pages/BookDetailsPage.qml:60
+msgctxt "@action:button"
+msgid "Edit Metadata…"
+msgstr "Modifica metadati…"
+
+#: app/qml/pages/BookDetailsPage.qml:66
+msgctxt "@action:button"
+msgid "Add to Collection"
+msgstr "Aggiungi a una raccolta"
+
+#: app/qml/pages/BookDetailsPage.qml:72
+msgctxt "@action:button"
+msgid "Split Book…"
+msgstr "Dividi libro…"
+
+#: app/qml/pages/BookDetailsPage.qml:78
+msgctxt "@action:button"
+msgid "Mark as Reviewed"
+msgstr "Segna come controllato"
+
+#: app/qml/pages/BookDetailsPage.qml:120
+msgctxt "@action:inmenu"
+msgid "New Collection…"
+msgstr "Nuova raccolta…"
+
+#: app/qml/pages/BookDetailsPage.qml:127 app/qml/pages/LibraryPage.qml:508
+msgctxt "@title:dialog"
+msgid "New Collection"
+msgstr "Nuova raccolta"
+
+#: app/qml/pages/BookDetailsPage.qml:132 app/qml/pages/LibraryPage.qml:512
+msgctxt "@info:placeholder"
+msgid "Name"
+msgstr "Nome"
+
+#: app/qml/pages/BookDetailsPage.qml:160
+msgctxt "@title:dialog"
+msgid "Edit Bookmark"
+msgstr "Modifica segnalibro"
+
+#: app/qml/pages/BookDetailsPage.qml:168
+msgctxt "@info:placeholder"
+msgid "Title"
+msgstr "Titolo"
+
+#: app/qml/pages/BookDetailsPage.qml:174
+msgctxt "@info:placeholder"
+msgid "Note"
+msgstr "Nota"
+
+#: app/qml/pages/BookDetailsPage.qml:195
+msgid ""
+"This book's files are not available. Is the drive with your library "
+"connected?"
+msgstr "I file di questo libro non sono disponibili. Il disco con la tua libreria è collegato?"
+
+#: app/qml/pages/BookDetailsPage.qml:201
+msgid ""
+"This book may need a review:\n"
+"%1"
+msgstr "Questo libro potrebbe richiedere un controllo:\n%1"
+
+#: app/qml/pages/BookDetailsPage.qml:238
+msgctxt "@info %1 is a list of links"
+msgid "by %1"
+msgstr "di %1"
+
+#: app/qml/pages/BookDetailsPage.qml:247
+msgctxt "@info %1 is a list of links"
+msgid "Read by %1"
+msgstr "Letto da %1"
+
+#: app/qml/pages/BookDetailsPage.qml:257
+msgctxt "@info %1 is a link"
+msgid "Series: %1"
+msgstr "Serie: %1"
+
+#: app/qml/pages/BookDetailsPage.qml:303
+msgctxt "@info"
+msgid "%1 left"
+msgstr "%1 rimanenti"
+
+#: app/qml/pages/BookDetailsPage.qml:310
+msgctxt "@action:button"
+msgid "Play Again"
+msgstr "Riascolta"
+
+#: app/qml/pages/BookDetailsPage.qml:311
+msgctxt "@action:button"
+msgid "Resume"
+msgstr "Riprendi"
+
+#: app/qml/pages/BookDetailsPage.qml:318
+msgid "None of this book's files can be played."
+msgstr "Nessuno dei file di questo libro può essere riprodotto."
+
+#: app/qml/pages/BookDetailsPage.qml:336
+msgctxt "@title:group"
+msgid "%1 Chapter"
+msgid_plural "%1 Chapters"
+msgstr[0] "%1 capitolo"
+msgstr[1] "%1 capitoli"
+
+#: app/qml/pages/BookDetailsPage.qml:348
+msgctxt "@info:tooltip"
+msgid "Play from here"
+msgstr "Riproduci da qui"
+
+#: app/qml/pages/BookDetailsPage.qml:368
+msgctxt "@title:group"
+msgid "%1 Bookmark"
+msgid_plural "%1 Bookmarks"
+msgstr[0] "%1 segnalibro"
+msgstr[1] "%1 segnalibri"
+
+#: app/qml/pages/BookDetailsPage.qml:396
+msgctxt "@info untitled bookmark"
+msgid "Bookmark"
+msgstr "Segnalibro"
+
+#: app/qml/pages/BookDetailsPage.qml:411
+msgctxt "@action:button"
+msgid "Edit bookmark"
+msgstr "Modifica segnalibro"
+
+#: app/qml/pages/BookDetailsPage.qml:419
+msgctxt "@action:button"
+msgid "Delete bookmark"
+msgstr "Elimina segnalibro"
+
+#: app/qml/pages/BookDetailsPage.qml:431
+msgctxt "@title:group"
+msgid "%1 File"
+msgid_plural "%1 Files"
+msgstr[0] "%1 file"
+msgstr[1] "%1 file"
+
+#: app/qml/pages/BookDetailsPage.qml:445
+msgid "%1 (missing)"
+msgstr "%1 (mancante)"
+
+#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:317
+msgctxt "@action:button"
+msgid "Grid"
+msgstr "Griglia"
+
+#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:318
+msgctxt "@action:button"
+msgid "List"
+msgstr "Elenco"
+
+#: app/qml/pages/BooksPage.qml:75
+msgid "No books"
+msgstr "Nessun libro"
+
+#: app/qml/pages/BooksPage.qml:75
+msgid "This collection is empty"
+msgstr "Questa raccolta è vuota"
+
+#: app/qml/pages/BooksPage.qml:76
+msgid "Add books to it from their details page."
+msgstr "Aggiungi libri dalla loro pagina dei dettagli."
+
+#: app/qml/pages/EditMetadataPage.qml:23
+msgctxt "@title"
+msgid "Edit Metadata"
+msgstr "Modifica metadati"
+
+#: app/qml/pages/EditMetadataPage.qml:34
+msgctxt "@label:textbox"
+msgid "Title:"
+msgstr "Titolo:"
+
+#: app/qml/pages/EditMetadataPage.qml:35
+msgctxt "@label:textbox"
+msgid "Subtitle:"
+msgstr "Sottotitolo:"
+
+#: app/qml/pages/EditMetadataPage.qml:36
+msgctxt "@label:textbox"
+msgid "Authors (one per line):"
+msgstr "Autori (uno per riga):"
+
+#: app/qml/pages/EditMetadataPage.qml:37
+msgctxt "@label:textbox"
+msgid "Narrators (one per line):"
+msgstr "Narratori (uno per riga):"
+
+#: app/qml/pages/EditMetadataPage.qml:38
+msgctxt "@label:textbox"
+msgid "Series:"
+msgstr "Serie:"
+
+#: app/qml/pages/EditMetadataPage.qml:39
+msgctxt "@label:textbox"
+msgid "Number in series:"
+msgstr "Numero nella serie:"
+
+#: app/qml/pages/EditMetadataPage.qml:40
+msgctxt "@label:textbox"
+msgid "Year:"
+msgstr "Anno:"
+
+#: app/qml/pages/EditMetadataPage.qml:41
+msgctxt "@label:textbox"
+msgid "Genre:"
+msgstr "Genere:"
+
+#: app/qml/pages/EditMetadataPage.qml:42
+msgctxt "@label:textbox"
+msgid "Description:"
+msgstr "Descrizione:"
+
+#: app/qml/pages/EditMetadataPage.qml:59
+msgctxt "@action:button"
+msgid "Save"
+msgstr "Salva"
+
+#: app/qml/pages/EditMetadataPage.qml:82
+msgid "Saved. The book is being updated."
+msgstr "Salvato. Il libro è in aggiornamento."
+
+#: app/qml/pages/EditMetadataPage.qml:91
+msgid ""
+"Your changes are kept in Audium's library and never written to the audio "
+"files. Empty a field to use what the files say again."
+msgstr "Le tue modifiche restano nella libreria di Audium e non vengono mai scritte nei file audio. Svuota un campo per tornare a quanto indicato nei file."
+
+#: app/qml/pages/EditMetadataPage.qml:131
+msgid "Fields in italics have been edited before."
+msgstr "I campi in corsivo sono stati modificati in precedenza."
+
+#: app/qml/pages/LibraryPage.qml:41
+msgctxt "@title"
+msgid "Library"
+msgstr "Libreria"
+
+#: app/qml/pages/LibraryPage.qml:51 app/qml/pages/SettingsPage.qml:72
+msgctxt "@action:button"
+msgid "Rescan"
+msgstr "Aggiorna"
+
+#: app/qml/pages/LibraryPage.qml:57 app/qml/pages/LibraryPage.qml:192
+msgctxt "@action:button"
+msgid "Add Library Folder…"
+msgstr "Aggiungi cartella della libreria…"
+
+#: app/qml/pages/LibraryPage.qml:63
+msgctxt "@action:button"
+msgid "Open Files…"
+msgstr "Apri file…"
+
+#: app/qml/pages/LibraryPage.qml:64
+msgctxt "@info:tooltip"
+msgid "Play files without adding them to the library"
+msgstr "Riproduci file senza aggiungerli alla libreria"
+
+#: app/qml/pages/LibraryPage.qml:69
+msgctxt "@action:button"
+msgid "Statistics"
+msgstr "Statistiche"
+
+#: app/qml/pages/LibraryPage.qml:74
+msgctxt "@action:button"
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: app/qml/pages/LibraryPage.qml:87
+msgid "The library database could not be opened: %1"
+msgstr "Impossibile aprire il database della libreria: %1"
+
+#: app/qml/pages/LibraryPage.qml:95
+msgid "1 book may need a review."
+msgid_plural "%1 books may need a review."
+msgstr[0] "1 libro potrebbe richiedere un controllo."
+msgstr[1] "%1 libri potrebbero richiedere un controllo."
+
+#: app/qml/pages/LibraryPage.qml:97
+msgctxt "@action:button"
+msgid "Review"
+msgstr "Controlla"
+
+#: app/qml/pages/LibraryPage.qml:109
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Annulla"
+
+#: app/qml/pages/LibraryPage.qml:132
+msgctxt "@title:tab"
+msgid "Home"
+msgstr "Inizio"
+
+#: app/qml/pages/LibraryPage.qml:133
+msgctxt "@title:tab %1 is a number"
+msgid "Books (%1)"
+msgstr "Libri (%1)"
+
+#: app/qml/pages/LibraryPage.qml:134
+msgctxt "@title:tab"
+msgid "Authors"
+msgstr "Autori"
+
+#: app/qml/pages/LibraryPage.qml:135
+msgctxt "@title:tab"
+msgid "Narrators"
+msgstr "Narratori"
+
+#: app/qml/pages/LibraryPage.qml:136
+msgctxt "@title:tab"
+msgid "Series"
+msgstr "Serie"
+
+#: app/qml/pages/LibraryPage.qml:137
+msgctxt "@title:tab"
+msgid "Collections"
+msgstr "Raccolte"
+
+#: app/qml/pages/LibraryPage.qml:186
+msgid "No audiobooks found"
+msgstr "Nessun audiolibro trovato"
+
+#: app/qml/pages/LibraryPage.qml:186
+msgid "Your library is empty"
+msgstr "La tua libreria è vuota"
+
+#: app/qml/pages/LibraryPage.qml:188
+msgid ""
+"Add the folder where your audiobooks are. Audium only reads it and never "
+"changes your files."
+msgstr "Aggiungi la cartella dove si trovano i tuoi audiolibri. Audium la legge soltanto e non modifica mai i tuoi file."
+
+#: app/qml/pages/LibraryPage.qml:189
+msgid "No audio files were found in your library folders."
+msgstr "Nessun file audio trovato nelle cartelle della libreria."
+
+#: app/qml/pages/LibraryPage.qml:225
+msgctxt "@title:group"
+msgid "Continue Listening"
+msgstr "Continua ad ascoltare"
+
+#: app/qml/pages/LibraryPage.qml:231
+msgctxt "@title:group"
+msgid "Recently Added"
+msgstr "Aggiunti di recente"
+
+#: app/qml/pages/LibraryPage.qml:237
+msgctxt "@title:group"
+msgid "Finished"
+msgstr "Finiti"
+
+#: app/qml/pages/LibraryPage.qml:259
+msgctxt "@info:placeholder"
+msgid "Search titles, authors, narrators, series…"
+msgstr "Cerca titoli, autori, narratori, serie…"
+
+#: app/qml/pages/LibraryPage.qml:274
+msgctxt "@item:inlistbox sort by"
+msgid "Title"
+msgstr "Titolo"
+
+#: app/qml/pages/LibraryPage.qml:275
+msgctxt "@item:inlistbox sort by"
+msgid "Author"
+msgstr "Autore"
+
+#: app/qml/pages/LibraryPage.qml:276
+msgctxt "@item:inlistbox sort by"
+msgid "Recently Played"
+msgstr "Ascoltati di recente"
+
+#: app/qml/pages/LibraryPage.qml:277
+msgctxt "@item:inlistbox sort by"
+msgid "Recently Added"
+msgstr "Aggiunti di recente"
+
+#: app/qml/pages/LibraryPage.qml:281
+msgctxt "@info:tooltip"
+msgid "Sort by"
+msgstr "Ordina per"
+
+#: app/qml/pages/LibraryPage.qml:294
+msgctxt "@item:inlistbox show books"
+msgid "All Books"
+msgstr "Tutti i libri"
+
+#: app/qml/pages/LibraryPage.qml:295
+msgctxt "@item:inlistbox show books"
+msgid "Not Started"
+msgstr "Non iniziati"
+
+#: app/qml/pages/LibraryPage.qml:296
+msgctxt "@item:inlistbox show books"
+msgid "In Progress"
+msgstr "In corso"
+
+#: app/qml/pages/LibraryPage.qml:297
+msgctxt "@item:inlistbox show books"
+msgid "Finished"
+msgstr "Finiti"
+
+#: app/qml/pages/LibraryPage.qml:301
+msgctxt "@info:tooltip"
+msgid "Show"
+msgstr "Mostra"
+
+#: app/qml/pages/LibraryPage.qml:308
+msgctxt "@item:inlistbox group shelves by"
+msgid "By Series"
+msgstr "Per serie"
+
+#: app/qml/pages/LibraryPage.qml:309
+msgctxt "@item:inlistbox group shelves by"
+msgid "By Author"
+msgstr "Per autore"
+
+#: app/qml/pages/LibraryPage.qml:310
+msgctxt "@item:inlistbox group shelves by"
+msgid "By Collection"
+msgstr "Per raccolta"
+
+#: app/qml/pages/LibraryPage.qml:319
+msgctxt "@action:button"
+msgid "Bookshelf"
+msgstr "Scaffale"
+
+#: app/qml/pages/LibraryPage.qml:342
+msgid "No books match “%1”"
+msgstr "Nessun libro corrisponde a “%1”"
+
+#: app/qml/pages/LibraryPage.qml:342
+msgid "No books to show"
+msgstr "Nessun libro da mostrare"
+
+#: app/qml/pages/LibraryPage.qml:343
+msgid "Choose “All Books” to see your whole library."
+msgstr "Scegli “Tutti i libri” per vedere l'intera libreria."
+
+#: app/qml/pages/LibraryPage.qml:402
+msgid "No narrators known"
+msgstr "Nessun narratore conosciuto"
+
+#: app/qml/pages/LibraryPage.qml:403
+msgid ""
+"Narrators come from the books' tags, a reader.txt file, or your own edits."
+msgstr "I narratori vengono dai tag dei libri, da un file reader.txt o dalle tue modifiche."
+
+#: app/qml/pages/LibraryPage.qml:441
+msgid ""
+"Collections are your own lists of books. Add books from their details page."
+msgstr "Le raccolte sono i tuoi elenchi di libri. Aggiungi libri dalla loro pagina dei dettagli."
+
+#: app/qml/pages/LibraryPage.qml:447
+msgctxt "@action:button"
+msgid "New Collection…"
+msgstr "Nuova raccolta…"
+
+#: app/qml/pages/LibraryPage.qml:456
+msgid "No collections yet"
+msgstr "Ancora nessuna raccolta"
+
+#: app/qml/pages/LibraryPage.qml:484
+msgctxt "@action:inmenu"
+msgid "Rename…"
+msgstr "Rinomina…"
+
+#: app/qml/pages/LibraryPage.qml:489
+msgctxt "@action:inmenu"
+msgid "Delete Collection"
+msgstr "Elimina raccolta"
+
+#: app/qml/pages/LibraryPage.qml:493
+msgid "Collection “%1” deleted. Its books are still in your library."
+msgstr "Raccolta “%1” eliminata. I suoi libri sono ancora nella tua libreria."
+
+#: app/qml/pages/LibraryPage.qml:508
+msgctxt "@title:dialog"
+msgid "Rename Collection"
+msgstr "Rinomina raccolta"
+
+#: app/qml/pages/LibraryPage.qml:522
+msgid "The collection could not be created."
+msgstr "Impossibile creare la raccolta."
+
+#: app/qml/pages/LibraryPage.qml:535 app/qml/pages/SettingsPage.qml:324
+msgctxt "@title:window"
+msgid "Add Library Folder"
+msgstr "Aggiungi cartella della libreria"
+
+#: app/qml/pages/LibraryPage.qml:546
+msgctxt "@title:window"
+msgid "Open Audio Files"
+msgstr "Apri file audio"
+
+#: app/qml/pages/LibraryPage.qml:549
+msgid "Audio files (%1)"
+msgstr "File audio (%1)"
+
+#: app/qml/pages/LibraryPage.qml:550 app/qml/pages/SettingsPage.qml:231
+msgid "All files (%1)"
+msgstr "Tutti i file (%1)"
+
+#: app/qml/pages/NeedsReviewPage.qml:26
+msgctxt "@title"
+msgid "Needs Review"
+msgstr "Da controllare"
+
+#: app/qml/pages/NeedsReviewPage.qml:37
+msgctxt "@action:button"
+msgid "Merge Selected"
+msgstr "Unisci selezionati"
+
+#: app/qml/pages/NeedsReviewPage.qml:38
+msgctxt "@info:tooltip"
+msgid "The selected books are one book: merge them into the first one selected"
+msgstr "I libri selezionati sono un unico libro: uniscili nel primo selezionato"
+
+#: app/qml/pages/NeedsReviewPage.qml:43
+msgid "Books merged."
+msgstr "Libri uniti."
+
+#: app/qml/pages/NeedsReviewPage.qml:64
+msgid "Nothing to review"
+msgstr "Niente da controllare"
+
+#: app/qml/pages/NeedsReviewPage.qml:86
+msgctxt "@info:tooltip"
+msgid "Select to merge"
+msgstr "Seleziona per unire"
+
+#: app/qml/pages/NeedsReviewPage.qml:95
+msgctxt "@info title by authors"
+msgid "%1 — %2"
+msgstr "%1 — %2"
+
+#: app/qml/pages/NeedsReviewPage.qml:108
+msgctxt "@action:button"
+msgid "Mark as reviewed"
+msgstr "Segna come controllato"
+
+#: app/qml/pages/NowPlayingPage.qml:29
+msgctxt "@title"
+msgid "Now Playing"
+msgstr "In riproduzione"
+
+#: app/qml/pages/NowPlayingPage.qml:75
+msgctxt "@info"
+msgid "Track %1 of %2"
+msgstr "Traccia %1 di %2"
+
+#: app/qml/pages/NowPlayingPage.qml:105
+msgctxt "@info remaining time"
+msgid "−%1"
+msgstr "−%1"
+
+#: app/qml/pages/NowPlayingPage.qml:116
+msgctxt "@action:button"
+msgid "Previous chapter"
+msgstr "Capitolo precedente"
+
+#: app/qml/pages/NowPlayingPage.qml:153
+msgctxt "@action:button"
+msgid "Next chapter"
+msgstr "Capitolo successivo"
+
+#: app/qml/pages/NowPlayingPage.qml:171
+msgctxt "@label:spinbox"
+msgid "Speed:"
+msgstr "Velocità:"
+
+#: app/qml/pages/NowPlayingPage.qml:177
+msgctxt "@item:spinbox playback speed"
+msgid "%1×"
+msgstr "%1×"
+
+#: app/qml/pages/NowPlayingPage.qml:182
+msgctxt "@label:slider"
+msgid "Volume:"
+msgstr "Volume:"
+
+#: app/qml/pages/NowPlayingPage.qml:194
+#, javascript-format
+msgctxt "@info volume percentage"
+msgid "%1%"
+msgstr "%1%"
+
+#: app/qml/pages/NowPlayingPage.qml:202
+msgctxt "@title:group"
+msgid "Chapters"
+msgstr "Capitoli"
+
+#: app/qml/pages/NowPlayingPage.qml:219
+msgctxt "@item untitled chapter"
+msgid "Chapter %1"
+msgstr "Capitolo %1"
+
+#: app/qml/pages/SettingsPage.qml:19
+msgctxt "@title"
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: app/qml/pages/SettingsPage.qml:26
+msgctxt "@title:group"
+msgid "Library Folders"
+msgstr "Cartelle della libreria"
+
+#: app/qml/pages/SettingsPage.qml:31
+msgid ""
+"Audium only reads these folders. It never changes, moves, renames or deletes "
+"your audio files."
+msgstr "Audium legge soltanto queste cartelle. Non modifica, sposta, rinomina né elimina mai i tuoi file audio."
+
+#: app/qml/pages/SettingsPage.qml:52
+msgctxt "@action:button"
+msgid "Remove"
+msgstr "Rimuovi"
+
+#: app/qml/pages/SettingsPage.qml:54
+msgctxt "@info:tooltip"
+msgid "Remove from the library (files are not touched)"
+msgstr "Rimuovi dalla libreria (i file non vengono toccati)"
+
+#: app/qml/pages/SettingsPage.qml:66
+msgctxt "@action:button"
+msgid "Add Folder…"
+msgstr "Aggiungi cartella…"
+
+#: app/qml/pages/SettingsPage.qml:78
+msgctxt "@action:button"
+msgid "Re-read Everything"
+msgstr "Rileggi tutto"
+
+#: app/qml/pages/SettingsPage.qml:80
+msgctxt "@info:tooltip"
+msgid ""
+"Also re-read folders that did not change, e.g. after editing desc.txt or "
+"metadata.json"
+msgstr "Rileggi anche le cartelle non modificate, per esempio dopo aver modificato desc.txt o metadata.json"
+
+#: app/qml/pages/SettingsPage.qml:94
+msgctxt "@title:group"
+msgid "Playback"
+msgstr "Riproduzione"
+
+#: app/qml/pages/SettingsPage.qml:99
+msgctxt "@label:spinbox"
+msgid "Skip back:"
+msgstr "Salta indietro:"
+
+#: app/qml/pages/SettingsPage.qml:103 app/qml/pages/SettingsPage.qml:112
+msgctxt "@item:spinbox"
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 secondo"
+msgstr[1] "%1 secondi"
+
+#: app/qml/pages/SettingsPage.qml:108
+msgctxt "@label:spinbox"
+msgid "Skip forward:"
+msgstr "Salta avanti:"
+
+#: app/qml/pages/SettingsPage.qml:117
+msgctxt "@label"
+msgid "Speed:"
+msgstr "Velocità:"
+
+#: app/qml/pages/SettingsPage.qml:120
+msgid "Each book remembers its own speed."
+msgstr "Ogni libro ricorda la propria velocità."
+
+#: app/qml/pages/SettingsPage.qml:124
+msgctxt "@label"
+msgid "Closing the window:"
+msgstr "Alla chiusura della finestra:"
+
+#: app/qml/pages/SettingsPage.qml:125
+msgctxt "@option:check"
+msgid "Keep playing in the system tray"
+msgstr "Continua la riproduzione nel vassoio di sistema"
+
+#: app/qml/pages/SettingsPage.qml:133
+msgctxt "@title:group"
+msgid "Appearance"
+msgstr "Aspetto"
+
+#: app/qml/pages/SettingsPage.qml:139
+msgctxt "@label:listbox"
+msgid "Colours:"
+msgstr "Colori:"
+
+#: app/qml/pages/SettingsPage.qml:142
+msgctxt "@item:inlistbox colour theme"
+msgid "System (Breeze)"
+msgstr "Sistema (Brezza)"
+
+#: app/qml/pages/SettingsPage.qml:143
+msgctxt "@item:inlistbox colour theme"
+msgid "Dracula"
+msgstr "Dracula"
+
+#: app/qml/pages/SettingsPage.qml:144
+msgctxt "@item:inlistbox colour theme"
+msgid "Nord"
+msgstr "Nord"
+
+#: app/qml/pages/SettingsPage.qml:153
+msgctxt "@title:group"
+msgid "Your Data"
+msgstr "I tuoi dati"
+
+#: app/qml/pages/SettingsPage.qml:158
+msgid ""
+"Export saves your progress, bookmarks, listening history, edits, collections "
+"and settings to a file you can import here or on another computer. Books are "
+"recognised by their content, not by where the files are."
+msgstr "Esporta salva i tuoi progressi, segnalibri, cronologia di ascolto, modifiche, raccolte e impostazioni in un file che puoi importare qui o su un altro computer. I libri vengono riconosciuti dal loro contenuto, non dalla posizione dei file."
+
+#: app/qml/pages/SettingsPage.qml:166
+msgctxt "@action:button"
+msgid "Export…"
+msgstr "Esporta…"
+
+#: app/qml/pages/SettingsPage.qml:172
+msgctxt "@action:button"
+msgid "Import…"
+msgstr "Importa…"
+
+#: app/qml/pages/SettingsPage.qml:178
+msgctxt "@action:button"
+msgid "Back Up Database…"
+msgstr "Backup del database…"
+
+#: app/qml/pages/SettingsPage.qml:180
+msgctxt "@info:tooltip"
+msgid "Save a complete copy of Audium's library database"
+msgstr "Salva una copia completa del database della libreria di Audium"
+
+#: app/qml/pages/SettingsPage.qml:187
+msgctxt "@action:button"
+msgid "Reset Statistics…"
+msgstr "Azzera statistiche…"
+
+#: app/qml/pages/SettingsPage.qml:195
+msgctxt "@title:group"
+msgid "About"
+msgstr "Informazioni"
+
+#: app/qml/pages/SettingsPage.qml:200
+msgid ""
+"Audium %1 — offline audiobook player.\n"
+"Library database: %2"
+msgstr "Audium %1 — lettore di audiolibri offline.\nDatabase della libreria: %2"
+
+#: app/qml/pages/SettingsPage.qml:211
+msgctxt "@title:window"
+msgid "Export Audium Data"
+msgstr "Esporta i dati di Audium"
+
+#: app/qml/pages/SettingsPage.qml:214 app/qml/pages/SettingsPage.qml:231
+msgid "Audium export (%1)"
+msgstr "Esportazione di Audium (%1)"
+
+#: app/qml/pages/SettingsPage.qml:216
+msgid "Exported."
+msgstr "Esportato."
+
+#: app/qml/pages/SettingsPage.qml:220
+msgctxt "@title:window"
+msgid "Back Up Library Database"
+msgstr "Backup del database della libreria"
+
+#: app/qml/pages/SettingsPage.qml:223
+msgid "SQLite database (%1)"
+msgstr "Database SQLite (%1)"
+
+#: app/qml/pages/SettingsPage.qml:225
+msgid "Database backed up."
+msgstr "Backup del database eseguito."
+
+#: app/qml/pages/SettingsPage.qml:229
+msgctxt "@title:window"
+msgid "Import Audium Data"
+msgstr "Importa i dati di Audium"
+
+#: app/qml/pages/SettingsPage.qml:247
+msgctxt "@title:dialog"
+msgid "Reset Statistics?"
+msgstr "Azzerare le statistiche?"
+
+#: app/qml/pages/SettingsPage.qml:248
+msgid ""
+"All listening history will be deleted: time listened, streaks, the daily "
+"chart and the most listened books. Your progress, bookmarks and finished "
+"books are kept. This cannot be undone, unless you have an export or a "
+"database backup."
+msgstr "Tutta la cronologia di ascolto verrà eliminata: tempo ascoltato, serie di giorni, il grafico giornaliero e i libri più ascoltati. I tuoi progressi, segnalibri e libri finiti vengono mantenuti. L'operazione non può essere annullata, a meno che tu non abbia un'esportazione o un backup del database."
+
+#: app/qml/pages/SettingsPage.qml:252
+msgctxt "@action:button"
+msgid "Reset Statistics"
+msgstr "Azzera statistiche"
+
+#: app/qml/pages/SettingsPage.qml:254
+msgid "Statistics reset."
+msgstr "Statistiche azzerate."
+
+#: app/qml/pages/SettingsPage.qml:265
+msgctxt "@title:dialog"
+msgid "Import"
+msgstr "Importa"
+
+#: app/qml/pages/SettingsPage.qml:270
+msgid "Imported."
+msgstr "Importato."
+
+#: app/qml/pages/SettingsPage.qml:277
+msgid "1 book in the file is in your library."
+msgid_plural "%1 of %2 books in the file are in your library."
+msgstr[0] "1 libro del file è nella tua libreria."
+msgstr[1] "%1 libri su %2 del file sono nella tua libreria."
+
+#: app/qml/pages/SettingsPage.qml:282
+msgid "Listening positions to update"
+msgstr "Posizioni di ascolto da aggiornare"
+
+#: app/qml/pages/SettingsPage.qml:283
+msgid "Positions kept because yours are newer"
+msgstr "Posizioni mantenute perché le tue sono più recenti"
+
+#: app/qml/pages/SettingsPage.qml:284
+msgid "Bookmarks to add"
+msgstr "Segnalibri da aggiungere"
+
+#: app/qml/pages/SettingsPage.qml:285
+msgid "Listening sessions to add"
+msgstr "Sessioni di ascolto da aggiungere"
+
+#: app/qml/pages/SettingsPage.qml:286
+msgid "Metadata edits to apply"
+msgstr "Modifiche ai metadati da applicare"
+
+#: app/qml/pages/SettingsPage.qml:287
+msgid "Metadata edits kept because yours are newer"
+msgstr "Modifiche ai metadati mantenute perché le tue sono più recenti"
+
+#: app/qml/pages/SettingsPage.qml:288
+msgid "Book speeds to set"
+msgstr "Velocità dei libri da impostare"
+
+#: app/qml/pages/SettingsPage.qml:289
+msgid "Collections to create"
+msgstr "Raccolte da creare"
+
+#: app/qml/pages/SettingsPage.qml:290
+msgid "Books to add to collections"
+msgstr "Libri da aggiungere alle raccolte"
+
+#: app/qml/pages/SettingsPage.qml:291
+msgid "Settings to change"
+msgstr "Impostazioni da modificare"
+
+#: app/qml/pages/SettingsPage.qml:310
+msgid "Nothing to change: your library already has everything in this file."
+msgstr "Niente da modificare: la tua libreria contiene già tutto ciò che è in questo file."
+
+#: app/qml/pages/SettingsPage.qml:317
+msgid "Not in your library, skipped: %1"
+msgstr "Non nella tua libreria, saltato: %1"
+
+#: app/qml/pages/SplitBookPage.qml:24
+msgctxt "@title"
+msgid "Split Book"
+msgstr "Dividi libro"
+
+#: app/qml/pages/SplitBookPage.qml:36
+msgctxt "@action:button"
+msgid "Move to New Book"
+msgstr "Sposta in un nuovo libro"
+
+#: app/qml/pages/SplitBookPage.qml:40
+msgid "The book was split."
+msgstr "Il libro è stato diviso."
+
+#: app/qml/pages/SplitBookPage.qml:54
+msgid ""
+"Check the files that belong to a different book. They are moved to a new "
+"book; the files themselves are not touched."
+msgstr "Seleziona i file che appartengono a un altro libro. Vengono spostati in un nuovo libro; i file stessi non vengono toccati."
+
+#: app/qml/pages/StatsPage.qml:22
+msgctxt "@title"
+msgid "Listening Statistics"
+msgstr "Statistiche di ascolto"
+
+#: app/qml/pages/StatsPage.qml:63
+msgid "No listening recorded yet"
+msgstr "Ancora nessun ascolto registrato"
+
+#: app/qml/pages/StatsPage.qml:64
+msgid ""
+"Statistics appear here once you have listened to books from your library."
+msgstr "Le statistiche appaiono qui quando avrai ascoltato libri della tua libreria."
+
+#: app/qml/pages/StatsPage.qml:75
+msgctxt "@label stat"
+msgid "Today"
+msgstr "Oggi"
+
+#: app/qml/pages/StatsPage.qml:76
+msgctxt "@label stat"
+msgid "This week"
+msgstr "Questa settimana"
+
+#: app/qml/pages/StatsPage.qml:77
+msgctxt "@label stat"
+msgid "This month"
+msgstr "Questo mese"
+
+#: app/qml/pages/StatsPage.qml:78
+msgctxt "@label stat"
+msgid "All time"
+msgstr "In totale"
+
+#: app/qml/pages/StatsPage.qml:80
+msgctxt "@label stat"
+msgid "Current streak"
+msgstr "Serie attuale"
+
+#: app/qml/pages/StatsPage.qml:81
+msgctxt "@info days in a row"
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 giorno"
+msgstr[1] "%1 giorni"
+
+#: app/qml/pages/StatsPage.qml:82
+msgctxt "@info"
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 giorno"
+msgstr[1] "%1 giorni"
+
+#: app/qml/pages/StatsPage.qml:82
+msgctxt "@info:tooltip"
+msgid "Longest streak: %1"
+msgstr "Serie più lunga: %1"
+
+#: app/qml/pages/StatsPage.qml:86
+msgctxt "@label stat"
+msgid "Books finished"
+msgstr "Libri finiti"
+
+#: app/qml/pages/StatsPage.qml:87
+msgctxt "@info finished books: total (this month)"
+msgid "%1 (%2 this month)"
+msgstr "%1 (%2 questo mese)"
+
+#: app/qml/pages/StatsPage.qml:88
+msgctxt "@info:tooltip"
+msgid "%1 book finished this week"
+msgid_plural "%1 books finished this week"
+msgstr[0] "%1 libro finito questa settimana"
+msgstr[1] "%1 libri finiti questa settimana"
+
+#: app/qml/pages/StatsPage.qml:97
+msgctxt "@title:group"
+msgid "Listening per day, last 30 days"
+msgstr "Ascolto al giorno, ultimi 30 giorni"
+
+#: app/qml/pages/StatsPage.qml:110
+msgctxt "@title:group"
+msgid "Most Listened"
+msgstr "Più ascoltati"
+
+#: app/src/integration/mpris.cpp:245 app/src/integration/tray.cpp:33
+#: app/src/integration/tray.cpp:34
+msgctxt "@title application name"
+msgid "Audium"
+msgstr "Audium"
+
+#: app/src/integration/notifier.cpp:12
+msgctxt "@title notification"
+msgid "Book finished"
+msgstr "Libro finito"
+
+#: app/src/integration/notifier.cpp:12
+msgctxt "@info notification"
+msgid "You have finished “%1”."
+msgstr "Hai finito “%1”."
+
+#: app/src/integration/notifier.cpp:15
+msgctxt "@info notification"
+msgid "Playback was paused. Good night!"
+msgstr "La riproduzione è stata messa in pausa. Buonanotte!"
+
+#: app/src/integration/notifier.cpp:15
+msgctxt "@title notification"
+msgid "Sleep timer"
+msgstr "Timer di spegnimento"
+
+#: app/src/integration/tray.cpp:84
+msgctxt "@action:inmenu"
+msgid "Pause"
+msgstr "Pausa"
+
+#: app/src/integration/tray.cpp:84
+msgctxt "@action:inmenu"
+msgid "Play"
+msgstr "Riproduci"
+
+#: app/src/integration/tray.cpp:98
+msgctxt "@info tray tooltip"
+msgid "Nothing playing"
+msgstr "Niente in riproduzione"
+
+#: app/src/integration/tray.cpp:105
+msgctxt "@info tray tooltip"
+msgid "%1 (paused)"
+msgstr "%1 (in pausa)"
+
+#: app/src/main.cpp:80
+msgctxt "@title"
+msgid "Audium"
+msgstr "Audium"
+
+#: app/src/main.cpp:82
+msgid "Offline audiobook player"
+msgstr "Lettore di audiolibri offline"

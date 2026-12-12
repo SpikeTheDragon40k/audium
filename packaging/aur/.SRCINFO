@@ -10,6 +10,7 @@ pkgbase = audium-audiobooks
 	makedepends = extra-cmake-modules
 	makedepends = corrosion
 	makedepends = rust
+	makedepends = gettext
 	depends = gcc-libs
 	depends = glibc
 	depends = qt6-base

@@ -591,4 +591,4 @@ The review fixes above. Version set in CMake, Cargo, both PKGBUILDs, the spec, `
 
 Open:
 - **Rust messages** (scan status, some errors) are not translatable. When the first translation arrives: either format them in QML from codes, or mark them for xgettext's Rust support and look them up with `dgettext` (FFI, needs an `unsafe` justification).
-- **The RPM spec** lists its files explicitly: the first translation needs `%find_lang audium` and `-f audium.lang` in `%files`, or `rpmbuild` stops on unpackaged files.
+- **Italian translation** (`po/it/audium.po`, all strings). The packages now build-depend on gettext, and the RPM spec collects the translations with `%find_lang`.

@@ -14,7 +14,7 @@ depends=(
     'knotifications' 'kstatusnotifieritem'
     'mpv' 'hicolor-icon-theme'
 )
-makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'corrosion' 'rust')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'corrosion' 'rust' 'gettext')
 source=("$pkgname-$pkgver.tar.gz")
 sha256sums=('SKIP')
 # makepkg's LTO adds -flto to the C++ compiled inside the Rust bridge's build

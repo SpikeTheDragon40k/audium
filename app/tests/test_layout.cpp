@@ -188,6 +188,8 @@ class TestLayout : public QObject
         }
         while (m_pageStack->property("depth").toInt() > 1) {
             const int depth = m_pageStack->property("depth").toInt();
+            // An Escape during the column slide of the previous one is lost.
+            QTest::qWait(300);
             QTest::keyClick(m_window, Qt::Key_Escape);
             QTRY_COMPARE(m_pageStack->property("depth").toInt(), depth - 1);
         }

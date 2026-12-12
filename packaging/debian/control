@@ -5,6 +5,7 @@ Maintainer: Adriano Inghingolo <68734231+SpikeTheDragon40k@users.noreply.github.
 Build-Depends: debhelper-compat (= 13),
                cmake,
                ninja-build,
+               gettext,
                pkgconf,
                extra-cmake-modules,
                qt6-base-dev,

@@ -18,7 +18,7 @@ depends=(
     'knotifications' 'kstatusnotifieritem'
     'mpv' 'hicolor-icon-theme'
 )
-makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'corrosion' 'rust')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'corrosion' 'rust' 'gettext')
 conflicts=('audium')
 source=("$_pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/$_pkgname-$pkgver.tar.gz")
 # scripts/release.sh writes the release's checksum into its copy for the AUR

@@ -154,7 +154,7 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 - **Chapters** are read from MP3 (ID3 `CHAP`) and MP4/M4B files. Other formats, and files without chapter data, get one chapter per file.
 - **Extending the sleep timer by moving the mouse** works only over Audium's window: Wayland does not let applications see the pointer elsewhere. The media keys and the tray's Play/Pause extend it too.
 - **The bookshelf view** scrolls less smoothly than the grid and list in very large libraries with many small shelves.
-- **English only** so far: no translations have been written yet (see [Translating](#translating)). The library scan's status messages and some error messages stay in English even then.
+- **English and Italian** (Audium follows the system language; see [Translating](#translating) to add one). The library scan's status messages and some error messages stay in English even then.
 
 ## Translating
 

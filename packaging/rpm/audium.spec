@@ -18,6 +18,7 @@ Source0:        %{name}-%{version}.tar.gz
 ExclusiveArch:  x86_64
 
 BuildRequires:  cmake
+BuildRequires:  gettext
 BuildRequires:  gcc-c++
 BuildRequires:  cargo
 BuildRequires:  rust
@@ -84,8 +85,9 @@ cmake --build rpm-build
 DESTDIR=%{buildroot} cmake --install rpm-build
 # Without a debug package, openSUSE doesn't strip binaries (Fedora does).
 strip --strip-unneeded %{buildroot}%{_bindir}/audium
+%find_lang audium
 
-%files
+%files -f audium.lang
 %license LICENSE
 %doc README.md
 %{_bindir}/audium
