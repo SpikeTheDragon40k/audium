@@ -143,6 +143,7 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 ## Your data
 
 - **Where it is:** the database with your progress, bookmarks, statistics, edits and settings is `~/.local/share/audium/audium.db`. Copies of the covers are cached in `~/.cache/audium/`.
+- **Log:** `~/.local/state/audium/audium.log` (with the Flatpak: `~/.var/app/io.github.SpikeTheDragon40k.Audium/.local/state/audium/audium.log`). Attach it when you report a problem. It holds messages and errors, never your listening activity; when it passes 1 MB, the next start keeps it as `audium.log.1` and begins a new one.
 - **Backups:** **Settings → Your Data → Back Up Database…** saves a complete copy. Audium also makes a backup by itself before every database upgrade.
 - **Moving to another computer:** **Export…** saves your progress, bookmarks, statistics, edits, collections and settings to a JSON file; **Import…** on the other computer shows what will change before applying it. Books are recognised by their content, so the folders can be organised differently there.
 - **Resetting statistics:** **Reset Statistics…** deletes the listening history after asking. Progress, bookmarks and finished books stay.
@@ -154,7 +155,6 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 - **Extending the sleep timer by moving the mouse** works only over Audium's window: Wayland does not let applications see the pointer elsewhere. The media keys and the tray's Play/Pause extend it too.
 - **The bookshelf view** scrolls less smoothly than the grid and list in very large libraries with many small shelves.
 - **English only** so far; the interface is ready for translations.
-- **Logs** go to the terminal only (run `audium` from a terminal to see them); there is no log file yet.
 
 ## Building from source
 

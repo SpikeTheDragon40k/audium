@@ -246,7 +246,7 @@ private Q_SLOTS:
         m_wiring = std::make_unique<SessionWiring>(m_player.get(), m_session.get());
         m_systemWindowColor = QGuiApplication::palette().color(QPalette::Window);
         m_theme = std::make_unique<Theme>(m_session.get());
-        QVERIFY(m_library->open(m_tmp.filePath(QStringLiteral("data")), m_tmp.filePath(QStringLiteral("cache"))));
+        QVERIFY(m_library->open(m_tmp.filePath(QStringLiteral("data")), m_tmp.filePath(QStringLiteral("cache")), QString()));
         m_session->setDatabasePath(m_library->getDatabasePath());
         QCOMPARE(m_library->addFolder(QUrl::fromLocalFile(QStringLiteral(AUDIUM_FIXTURES_DIR))), QString());
         QTRY_VERIFY_WITH_TIMEOUT(!m_library->getScanning(), 30000);

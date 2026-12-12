@@ -261,10 +261,15 @@ Kirigami.Page {
                     onAccepted: books.search = text
                 }
                 RowLayout {
+                    // In a narrow window the two boxes shrink, so the view buttons stay on screen.
+                    Layout.fillWidth: parent.columns === 1
                     QQC2.ComboBox {
                         id: sortBox
                         // The bookshelf has its own order (by shelf).
                         visible: page.booksView !== 2
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+                        Layout.preferredWidth: implicitWidth
                         model: [
                             i18nc("@item:inlistbox sort by", "Title"),
                             i18nc("@item:inlistbox sort by", "Author"),
@@ -282,6 +287,9 @@ Kirigami.Page {
                         readonly property var filters: [0, 5, 6, 7]
                         objectName: "progressFilter"
                         visible: page.booksView !== 2
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+                        Layout.preferredWidth: implicitWidth
                         model: [
                             i18nc("@item:inlistbox show books", "All Books"),
                             i18nc("@item:inlistbox show books", "Not Started"),

@@ -88,7 +88,7 @@ private Q_SLOTS:
         LibraryController library;
         PlaybackSession session;
         SessionWiring wiring(&player, &session);
-        QVERIFY(library.open(tmp.filePath(QStringLiteral("data")), tmp.filePath(QStringLiteral("cache"))));
+        QVERIFY(library.open(tmp.filePath(QStringLiteral("data")), tmp.filePath(QStringLiteral("cache")), QString()));
         session.setDatabasePath(library.getDatabasePath());
 
         QQmlApplicationEngine engine;
@@ -118,7 +118,7 @@ private Q_SLOTS:
         LibraryController library;
         PlaybackSession session;
         SessionWiring wiring(&player, &session);
-        QVERIFY(library.open(tmp.filePath(QStringLiteral("data")), tmp.filePath(QStringLiteral("cache"))));
+        QVERIFY(library.open(tmp.filePath(QStringLiteral("data")), tmp.filePath(QStringLiteral("cache")), QString()));
         QVERIFY(library.getReady());
         session.setDatabasePath(library.getDatabasePath());
 

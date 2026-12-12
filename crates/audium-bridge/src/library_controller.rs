@@ -52,9 +52,14 @@ pub mod qobject {
 
         /// Opens (and migrates) the database in `data_dir`. Returns false and
         /// sets `errorString` on failure; the database is never recreated.
+        /// Logs go to stderr and, unless `log_file` is empty, are appended there.
         #[qinvokable]
-        fn open(self: Pin<&mut LibraryController>, data_dir: &QString, cache_dir: &QString)
-        -> bool;
+        fn open(
+            self: Pin<&mut LibraryController>,
+            data_dir: &QString,
+            cache_dir: &QString,
+            log_file: &QString,
+        ) -> bool;
 
         /// Adds a library folder and scans. Returns an error message, or an
         /// empty string on success.
@@ -235,16 +240,42 @@ fn ids(list: &QList<QVariant>) -> Vec<i64> {
         .collect()
 }
 
+/// Logs to stderr, and also appends to `log_file` when it is set and can be
+/// opened (a log that can't be written never stops the app).
+fn init_logging(log_file: &str) {
+    use tracing_subscriber::fmt::writer::{BoxMakeWriter, MakeWriterExt};
+    let file = (!log_file.is_empty())
+        .then(|| {
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(log_file)
+                .ok()
+        })
+        .flatten();
+    let writer = match file {
+        Some(f) => BoxMakeWriter::new(std::io::stderr.and(std::sync::Mutex::new(f))),
+        None => BoxMakeWriter::new(std::io::stderr),
+    };
+    let _ = tracing_subscriber::fmt()
+        .with_writer(writer)
+        .with_target(false)
+        .with_ansi(false)
+        .try_init();
+}
+
 fn to_i32(n: impl TryInto<i32>) -> i32 {
     n.try_into().unwrap_or(i32::MAX)
 }
 
 impl qobject::LibraryController {
-    fn open(mut self: Pin<&mut Self>, data_dir: &QString, cache_dir: &QString) -> bool {
-        let _ = tracing_subscriber::fmt()
-            .with_writer(std::io::stderr)
-            .with_target(false)
-            .try_init();
+    fn open(
+        mut self: Pin<&mut Self>,
+        data_dir: &QString,
+        cache_dir: &QString,
+        log_file: &QString,
+    ) -> bool {
+        init_logging(&String::from(log_file));
         let data_dir = PathBuf::from(String::from(data_dir));
         let cache_dir = PathBuf::from(String::from(cache_dir));
         if let Err(e) = std::fs::create_dir_all(&data_dir) {

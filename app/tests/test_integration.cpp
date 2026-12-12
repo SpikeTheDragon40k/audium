@@ -126,7 +126,7 @@ private Q_SLOTS:
         QVERIFY(m_client.isConnected());
         QVERIFY(m_dir.isValid());
         m_library = std::make_unique<LibraryController>();
-        QVERIFY(m_library->open(m_dir.filePath(QStringLiteral("data")), m_dir.filePath(QStringLiteral("cache"))));
+        QVERIFY(m_library->open(m_dir.filePath(QStringLiteral("data")), m_dir.filePath(QStringLiteral("cache")), QString()));
         QCOMPARE(m_library->addFolder(QUrl::fromLocalFile(QStringLiteral(AUDIUM_FIXTURES_DIR))), QString());
         QTRY_VERIFY_WITH_TIMEOUT(!m_library->getScanning(), 30000);
         BookListModel books;
