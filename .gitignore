@@ -3,6 +3,7 @@
 /build-*/
 /tests/fixtures/generated/
 /tests/fixtures/fixtures-*/
+/*.pkg.tar.zst
 *.swp
 .idea/
 .vscode/

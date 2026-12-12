@@ -149,7 +149,7 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 
 ## Known limitations
 
-- **Linux only for now.** There is a ready-made package for Arch; other distributions build the Flatpak themselves until it is on Flathub (planned for 1.1.0). Windows is on hold.
+- **Linux only for now.** Packages for Arch (also on the AUR), Fedora, openSUSE, Debian and Ubuntu, and a Flatpak file for other distributions; Audium is not on Flathub yet. Windows is on hold.
 - **Chapters** are read from MP3 (ID3 `CHAP`) and MP4/M4B files. Other formats, and files without chapter data, get one chapter per file.
 - **Extending the sleep timer by moving the mouse** works only over Audium's window: Wayland does not let applications see the pointer elsewhere. The media keys and the tray's Play/Pause extend it too.
 - **The bookshelf view** scrolls less smoothly than the grid and list in very large libraries with many small shelves.
