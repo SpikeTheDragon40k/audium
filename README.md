@@ -142,7 +142,7 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 
 ## Your data
 
-- **Where it is:** the database with your progress, bookmarks, statistics, edits and settings is `~/.local/share/audium/audium.db`. Cover thumbnails are cached in `~/.cache/audium/`.
+- **Where it is:** the database with your progress, bookmarks, statistics, edits and settings is `~/.local/share/audium/audium.db`. Copies of the covers are cached in `~/.cache/audium/`.
 - **Backups:** **Settings → Your Data → Back Up Database…** saves a complete copy. Audium also makes a backup by itself before every database upgrade.
 - **Moving to another computer:** **Export…** saves your progress, bookmarks, statistics, edits, collections and settings to a JSON file; **Import…** on the other computer shows what will change before applying it. Books are recognised by their content, so the folders can be organised differently there.
 - **Resetting statistics:** **Reset Statistics…** deletes the listening history after asking. Progress, bookmarks and finished books stay.
