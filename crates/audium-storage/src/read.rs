@@ -32,6 +32,10 @@ pub enum BookFilter {
     RecentlyAdded,
     /// Finished, most recently finished first.
     Finished,
+    /// The Books tab's progress filters, which keep the query's sort.
+    NotStarted,
+    InProgress,
+    FinishedAny,
 }
 
 pub const RECENT_LIMIT: usize = 30;
@@ -152,6 +156,18 @@ pub fn query_list(conn: &Connection, q: &BookQuery<'_>) -> Result<Vec<BookSummar
         BookFilter::Finished => {
             conditions.push(FINISHED_SQL.into());
             Some("p.finished_at DESC, b.id")
+        }
+        BookFilter::NotStarted => {
+            conditions.push("p.book_id IS NULL".into());
+            None
+        }
+        BookFilter::InProgress => {
+            conditions.push(format!("p.book_id IS NOT NULL AND NOT {FINISHED_SQL}"));
+            None
+        }
+        BookFilter::FinishedAny => {
+            conditions.push(FINISHED_SQL.into());
+            None
         }
     };
     let mut scope_order = None;

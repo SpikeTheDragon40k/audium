@@ -236,6 +236,23 @@ private Q_SLOTS:
         QVERIFY(QMetaObject::invokeMethod(search, "accepted"));
         QTRY_VERIFY(visibleView(window, QStringLiteral("gridView"))->property("count").toInt() >= 8);
 
+        // Progress filter (nothing has been played yet at this point): every
+        // book is "not started", none in progress or finished, and the search
+        // field (so the tab) stays usable while the grid is empty.
+        auto *progressFilter = window->findChild<QQuickItem *>(QStringLiteral("progressFilter"));
+        QVERIFY(progressFilter);
+        const int all = visibleView(window, QStringLiteral("gridView"))->property("count").toInt();
+        for (int index : {2, 3}) {
+            QVERIFY(QMetaObject::invokeMethod(progressFilter, "activated", Q_ARG(int, index)));
+            QTRY_VERIFY(!visibleView(window, QStringLiteral("gridView")));
+            QVERIFY(search->isVisible());
+        }
+        for (int index : {1, 0}) {
+            QVERIFY(QMetaObject::invokeMethod(progressFilter, "activated", Q_ARG(int, index)));
+            QTRY_VERIFY(visibleView(window, QStringLiteral("gridView"))
+                        && visibleView(window, QStringLiteral("gridView"))->property("count").toInt() == all);
+        }
+
         // Authors, narrators and series: cards open the group's books.
         for (int tab : {2, 3, 4}) {
             QVERIFY(libraryPage->setProperty("tab", tab));

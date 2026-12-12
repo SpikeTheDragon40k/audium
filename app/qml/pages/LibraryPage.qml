@@ -125,7 +125,7 @@ Kirigami.Page {
             // library beside other columns).
             readonly property bool compact: page.width < Kirigami.Units.gridUnit * 36
             Layout.fillWidth: true
-            visible: books.count > 0
+            visible: page.library.bookCount > 0
             currentIndex: page.tab
             Repeater {
                 model: [
@@ -181,7 +181,7 @@ Kirigami.Page {
     Kirigami.PlaceholderMessage {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
-        visible: books.count === 0 && !page.library.scanning
+        visible: page.library.bookCount === 0 && !page.library.scanning
         icon.name: "audiobook"
         text: page.library.folders.length === 0 ? i18n("Your library is empty") : i18n("No audiobooks found")
         explanation: page.library.folders.length === 0
@@ -200,7 +200,7 @@ Kirigami.Page {
     Loader {
         id: view
         anchors.fill: parent
-        visible: books.count > 0
+        visible: page.library.bookCount > 0
         sourceComponent: [homeComponent, booksComponent, authorsComponent, narratorsComponent, seriesComponent, collectionsComponent][page.tab]
     }
 
@@ -278,6 +278,23 @@ Kirigami.Page {
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
                     QQC2.ComboBox {
+                        // BookListModel filters: all, not started, in progress, finished.
+                        readonly property var filters: [0, 5, 6, 7]
+                        objectName: "progressFilter"
+                        visible: page.booksView !== 2
+                        model: [
+                            i18nc("@item:inlistbox show books", "All Books"),
+                            i18nc("@item:inlistbox show books", "Not Started"),
+                            i18nc("@item:inlistbox show books", "In Progress"),
+                            i18nc("@item:inlistbox show books", "Finished")
+                        ]
+                        currentIndex: Math.max(0, filters.indexOf(books.filter))
+                        onActivated: index => books.filter = filters[index]
+                        QQC2.ToolTip.text: i18nc("@info:tooltip", "Show")
+                        QQC2.ToolTip.visible: hovered
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                    QQC2.ComboBox {
                         visible: page.booksView === 2
                         model: [
                             i18nc("@item:inlistbox group shelves by", "By Series"),
@@ -312,9 +329,10 @@ Kirigami.Page {
             Kirigami.PlaceholderMessage {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: books.count === 0 && books.search.length > 0
+                visible: books.count === 0 && (books.search.length > 0 || books.filter !== 0)
                 icon.name: "edit-find"
-                text: i18n("No books match “%1”", books.search)
+                text: books.search.length > 0 ? i18n("No books match “%1”", books.search) : i18n("No books to show")
+                explanation: books.filter !== 0 ? i18n("Choose “All Books” to see your whole library.") : ""
             }
             BookGrid {
                 Layout.fillWidth: true

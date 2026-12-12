@@ -36,7 +36,8 @@ pub mod qobject {
         #[qproperty(QString, database_path, cxx_name = "databasePath")]
         #[qproperty(i32, revision)]
         /// 0 all books, 1 needs review, 2 continue listening, 3 recently
-        /// added, 4 finished.
+        /// added, 4 finished; keeping `sort`: 5 not started, 6 in progress,
+        /// 7 finished.
         #[qproperty(i32, filter)]
         /// Free-text search (words prefix-match title, author, narrator, series).
         #[qproperty(QString, search)]
@@ -147,6 +148,9 @@ impl qobject::BookListModel {
             2 => BookFilter::ContinueListening,
             3 => BookFilter::RecentlyAdded,
             4 => BookFilter::Finished,
+            5 => BookFilter::NotStarted,
+            6 => BookFilter::InProgress,
+            7 => BookFilter::FinishedAny,
             _ => BookFilter::All,
         };
         let result = if path.is_empty() {

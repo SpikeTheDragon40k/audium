@@ -492,6 +492,20 @@ mod playback_state {
     }
 
     #[test]
+    fn progress_filters_keep_the_title_sort() {
+        let (_dir, mut db) = db();
+        let (a, b) = two_books(&mut db);
+        assert_eq!(titles(&db, BookFilter::NotStarted), ["Alpha", "Beta"]);
+        playback::save_progress(db.conn(), b, None, 50, 50, 1_000).expect("save");
+        assert_eq!(titles(&db, BookFilter::NotStarted), ["Alpha"]);
+        assert_eq!(titles(&db, BookFilter::InProgress), ["Beta"]);
+        playback::mark_finished(db.conn(), b, None, 100, 100, 2_000).expect("finish");
+        playback::save_progress(db.conn(), a, None, 10, 10, 3_000).expect("save");
+        assert_eq!(titles(&db, BookFilter::InProgress), ["Alpha"]);
+        assert_eq!(titles(&db, BookFilter::FinishedAny), ["Beta"]);
+    }
+
+    #[test]
     fn finishing_and_restarting() {
         let (_dir, mut db) = db();
         let (a, _) = two_books(&mut db);
