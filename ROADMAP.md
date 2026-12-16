@@ -11,7 +11,7 @@ All builds run locally; GitHub hosts only the code and the Releases (see ARCHITE
 - **Done:** environment check and design docs; M0, M1 and M2 on Linux (2026-10-29); M3 on Linux (2026-10-30, reviewed); **M4 on Linux** (2026-10-30, reviewed); **M5 on Linux** (2026-10-30, reviewed); **M6 on Linux** (2026-10-30, reviewed); **M7, release on Linux** (2026-10-30, reviewed: the maintainer installed the package and it works).
 - **On hold:** Milestone 8 (Windows), at the maintainer's request.
 - **Latest work:** skip silences, voice boost, ratings and notes, smarter sleep timer (see the end of this file; not yet listened to by ear).
-- **Next:** publish `audium-audiobooks` on the AUR; try each package once on a real desktop. Flathub is on hold (see the end of this file). Released: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0.
+- **Next:** publish `audium-audiobooks` on the AUR; try each package once on a real desktop. Flathub is on hold (see the end of this file). Released: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0; 1.3.0 prepared, not yet tagged.
 - **Remote:** public GitHub repo `SpikeTheDragon40k/audium`, used for code and Releases only (no GitHub Actions).
 
 ## Resume here (updated 2026-10-30)
@@ -626,3 +626,6 @@ Not tested:
 Also fixed on the way:
 - At the end of a book, a late `time-pos` from mpv could move the reported position back from the end (seen as a flaky end position, 13.7 s of 14 s); the backend now ignores it once the end is reached.
 - `test_bridge` scrolls the Settings page to reach "Reset Statistics…" (the page got longer) and waits for a closing Settings layer to be gone before clicking under it.
+
+### 1.3.0 (prepared 2026-12-16, not yet tagged)
+The features above plus the dependency review. Version set in Cargo (and `Cargo.lock`), CMake, both PKGBUILDs, `.SRCINFO`, the RPM spec (with changelog) and AppStream (with release notes). The GitHub release text is now `docs/releases/<version>.md` when it exists (`scripts/release.sh` falls back to the old one-liner). To release, once the PR is merged, on an up-to-date `main`: `git tag -a v1.3.0 -m 'Audium 1.3.0'`, then `scripts/release.sh 1.3.0` (it asks before pushing the tag and publishing). Then push `dist/1.3.0/aur/` to the AUR.

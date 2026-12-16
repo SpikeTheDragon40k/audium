@@ -9,6 +9,7 @@
 # flatpak-builder (scripts/build-flatpak-bundle.sh), and gh (logged in) for
 # publishing. Output goes to dist/<version>/; the AUR files, with this
 # release's checksum, to dist/<version>/aur/ (pushed to the AUR by hand).
+# The GitHub release text is docs/releases/<version>.md when it exists.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,7 +65,9 @@ echo
 read -r -p "Publish $tag on GitHub with these files? [y/N] " answer
 if [[ "$answer" == [yY] ]]; then
     git push origin "$tag"
-    gh release create "$tag" --title "Audium $version" --notes "See ROADMAP.md for what this release contains." \
+    notes=(--notes "See ROADMAP.md for what this release contains.")
+    [[ -f "docs/releases/$version.md" ]] && notes=(--notes-file "docs/releases/$version.md")
+    gh release create "$tag" --title "Audium $version" "${notes[@]}" \
         "$dist"/audium-* "$dist"/audium_* "$dist/PKGBUILD" "$dist/SHA256SUMS"
 else
     echo "Not published. Install locally with: sudo pacman -U $dist/audium-$version-*.pkg.tar.zst"
