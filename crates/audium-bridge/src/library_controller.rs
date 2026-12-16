@@ -124,6 +124,16 @@ pub mod qobject {
         #[cxx_name = "createCollection"]
         fn create_collection(self: Pin<&mut LibraryController>, name: &QString) -> i64;
 
+        /// The user's star rating, 1 to 5; 0 clears it.
+        #[qinvokable]
+        #[cxx_name = "setRating"]
+        fn set_rating(self: Pin<&mut LibraryController>, book_id: i64, rating: i32) -> QString;
+
+        /// The user's personal note about a book; empty text clears it.
+        #[qinvokable]
+        #[cxx_name = "setNote"]
+        fn set_note(self: Pin<&mut LibraryController>, book_id: i64, note: &QString) -> QString;
+
         #[qinvokable]
         #[cxx_name = "renameCollection"]
         fn rename_collection(self: Pin<&mut LibraryController>, id: i64, name: &QString)
@@ -159,7 +169,7 @@ pub mod qobject {
         /// anything. Returns {error} or the plan's summary: {booksInFile,
         /// matched, unmatched (titles), progressUpdated, progressKept,
         /// bookmarksAdded, sessionsAdded, overridesUpdated, overridesKept,
-        /// speedsSet, collectionsCreated, collectionEntriesAdded,
+        /// speedsSet, ratingsSet, notesSet, collectionsCreated, collectionEntriesAdded,
         /// settingsChanged, changes}.
         #[qinvokable]
         #[cxx_name = "previewImport"]
@@ -492,6 +502,16 @@ impl qobject::LibraryController {
         if error.is_empty() { id } else { 0 }
     }
 
+    fn set_rating(self: Pin<&mut Self>, book_id: i64, rating: i32) -> QString {
+        let rating = u8::try_from(rating).ok().filter(|r| (1..=5).contains(r));
+        self.organize(|db| organize::set_rating(db.conn(), BookId(book_id), rating))
+    }
+
+    fn set_note(self: Pin<&mut Self>, book_id: i64, note: &QString) -> QString {
+        let note = String::from(note);
+        self.organize(|db| organize::set_note(db.conn(), BookId(book_id), &note))
+    }
+
     fn rename_collection(self: Pin<&mut Self>, id: i64, name: &QString) -> QString {
         let name = String::from(name);
         self.organize(|db| organize::rename_collection(db.conn(), id, &name))
@@ -566,6 +586,8 @@ impl qobject::LibraryController {
             ("overridesUpdated", n(s.overrides_updated)),
             ("overridesKept", n(s.overrides_kept)),
             ("speedsSet", n(s.speeds_set)),
+            ("ratingsSet", n(s.ratings_set)),
+            ("notesSet", n(s.notes_set)),
             ("collectionsCreated", n(s.collections_created)),
             ("collectionEntriesAdded", n(s.collection_entries_added)),
             ("settingsChanged", n(s.settings_changed)),

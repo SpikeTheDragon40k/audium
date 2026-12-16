@@ -125,6 +125,15 @@ tone 4 800 "$out/.tmp-corrupt.mp3" -c:a libmp3lame -b:a 32k
 head -c 2048 "$out/.tmp-corrupt.mp3" > "$d/truncated.mp3"
 head -c 4096 /dev/urandom > "$d/garbage.m4b"
 
+# 8. Speech-like pauses for "skip silences": 2 s tone, 4 s silence, 2 s tone,
+# 4 s silence, 2 s tone (14 s). In a hidden folder, so library scans of the
+# fixtures (which skip hidden folders) do not see it.
+d="$out/.silence"
+mkdir -p "$d"
+ff -f lavfi -i "sine=frequency=500:sample_rate=22050:duration=2" -f lavfi -i "anullsrc=r=22050:cl=mono" \
+    -filter_complex "[1]atrim=0:4,asplit[s1][s2];[0]asplit=3[a][b][c];[a][s1][b][s2][c]concat=n=5:v=0:a=1" \
+    -ac 1 -c:a libmp3lame -b:a 32k "$d/pauses.mp3"
+
 rm -f "$out"/.tmp* "$out/.cover.png" "$meta"
 echo "Fixtures written to $out"
 find "$out" -type f | sort

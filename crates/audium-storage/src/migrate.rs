@@ -28,9 +28,14 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "sidecar stamp",
         sql: include_str!("../../../migrations/0003_sidecar_stamp.sql"),
     },
+    Migration {
+        version: 4,
+        name: "rating and note",
+        sql: include_str!("../../../migrations/0004_rating_note.sql"),
+    },
 ];
 
-pub const LATEST_VERSION: i64 = 3;
+pub const LATEST_VERSION: i64 = 4;
 
 pub(crate) fn run(conn: &mut Connection, path: &Path, migrations: &[Migration]) -> Result<()> {
     let latest = migrations.last().map_or(0, |m| m.version);

@@ -274,7 +274,8 @@ Kirigami.Page {
                             i18nc("@item:inlistbox sort by", "Title"),
                             i18nc("@item:inlistbox sort by", "Author"),
                             i18nc("@item:inlistbox sort by", "Recently Played"),
-                            i18nc("@item:inlistbox sort by", "Recently Added")
+                            i18nc("@item:inlistbox sort by", "Recently Added"),
+                            i18nc("@item:inlistbox sort by", "Rating")
                         ]
                         currentIndex: books.sort
                         onActivated: index => books.sort = index
@@ -283,8 +284,8 @@ Kirigami.Page {
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
                     QQC2.ComboBox {
-                        // BookListModel filters: all, not started, in progress, finished.
-                        readonly property var filters: [0, 5, 6, 7]
+                        // BookListModel filters: all, not started, in progress, finished, rated.
+                        readonly property var filters: [0, 5, 6, 7, 8]
                         objectName: "progressFilter"
                         visible: page.booksView !== 2
                         Layout.fillWidth: true
@@ -294,7 +295,8 @@ Kirigami.Page {
                             i18nc("@item:inlistbox show books", "All Books"),
                             i18nc("@item:inlistbox show books", "Not Started"),
                             i18nc("@item:inlistbox show books", "In Progress"),
-                            i18nc("@item:inlistbox show books", "Finished")
+                            i18nc("@item:inlistbox show books", "Finished"),
+                            i18nc("@item:inlistbox show books", "Rated")
                         ]
                         currentIndex: Math.max(0, filters.indexOf(books.filter))
                         onActivated: index => books.filter = filters[index]

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.audium.bridge
+import "components/TimeFormat.js" as TimeFormat
 
 Kirigami.ApplicationWindow {
     id: root
@@ -174,6 +175,22 @@ Kirigami.ApplicationWindow {
         onReviewRequested: root.showReview()
         onSettingsRequested: root.showSettings()
         onNowPlayingRequested: root.showNowPlaying()
+    }
+
+    Connections {
+        target: root.session
+        function onAutoSleepStarted(minutes) {
+            root.showPassiveNotification(
+                i18np("Night time: sleep timer set for %1 minute", "Night time: sleep timer set for %1 minutes", minutes),
+                "long", i18nc("@action:button", "Turn Off"), () => root.session.cancelSleepTimer())
+        }
+        function onResumed(chapter, lastPlayedAt) {
+            const when = TimeFormat.ago(lastPlayedAt, Date.now(), i18ncp)
+            const text = chapter.length > 0
+                ? i18nc("@info %1 chapter title, %2 e.g. 3 days ago", "Continuing in “%1”, last listened %2", chapter, when)
+                : i18nc("@info %1 e.g. 3 days ago", "Continuing where you left off, last listened %1", when)
+            root.showPassiveNotification(text, "long", i18nc("@action:button", "Back 30 s"), () => root.player.skip(-30000))
+        }
     }
 
     Connections {

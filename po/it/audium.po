@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: audium\n"
 "Report-Msgid-Bugs-To: https://github.com/SpikeTheDragon40k/audium/issues\n"
-"POT-Creation-Date: 2026-12-12 22:41+0100\n"
-"PO-Revision-Date: 2026-12-12 22:41+0100\n"
+"POT-Creation-Date: 2026-12-16 20:49+0000\n"
+"PO-Revision-Date: 2026-12-16 21:00+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -17,23 +17,49 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app/qml/Main.qml:101
+#: app/qml/Main.qml:102
 msgid "Bookmark added"
 msgstr "Segnalibro aggiunto"
 
-#: app/qml/Main.qml:103
+#: app/qml/Main.qml:104
 msgid "Play a book from your library to add bookmarks."
 msgstr "Riproduci un libro della tua libreria per aggiungere segnalibri."
 
-#: app/qml/Main.qml:134
+#: app/qml/Main.qml:135
 msgctxt "@title:window %1 is the current track"
 msgid "%1 — Audium"
 msgstr "%1 — Audium"
 
-#: app/qml/Main.qml:135
+#: app/qml/Main.qml:136
 msgctxt "@title:window"
 msgid "Audium"
 msgstr "Audium"
+
+#: app/qml/Main.qml:184
+msgid "Night time: sleep timer set for %1 minute"
+msgid_plural "Night time: sleep timer set for %1 minutes"
+msgstr[0] "È notte: timer di spegnimento impostato a %1 minuto"
+msgstr[1] "È notte: timer di spegnimento impostato a %1 minuti"
+
+#: app/qml/Main.qml:185
+msgctxt "@action:button"
+msgid "Turn Off"
+msgstr "Disattiva"
+
+#: app/qml/Main.qml:190
+msgctxt "@info %1 chapter title, %2 e.g. 3 days ago"
+msgid "Continuing in “%1”, last listened %2"
+msgstr "Riprendi da «%1», ultimo ascolto %2"
+
+#: app/qml/Main.qml:191
+msgctxt "@info %1 e.g. 3 days ago"
+msgid "Continuing where you left off, last listened %1"
+msgstr "Riprendi da dove eri rimasto, ultimo ascolto %1"
+
+#: app/qml/Main.qml:192
+msgctxt "@action:button"
+msgid "Back 30 s"
+msgstr "Indietro 30 s"
 
 #: app/qml/components/BookList.qml:53
 msgctxt "@info authors · series"
@@ -45,7 +71,7 @@ msgctxt "@info"
 msgid "Unavailable"
 msgstr "Non disponibile"
 
-#: app/qml/components/BookList.qml:61 app/qml/pages/BookDetailsPage.qml:302
+#: app/qml/components/BookList.qml:61 app/qml/pages/BookDetailsPage.qml:348
 msgctxt "@info"
 msgid "Finished"
 msgstr "Finito"
@@ -92,7 +118,7 @@ msgctxt "@action:button"
 msgid "Pause"
 msgstr "Pausa"
 
-#: app/qml/components/MiniPlayer.qml:37 app/qml/pages/BookDetailsPage.qml:312
+#: app/qml/components/MiniPlayer.qml:37 app/qml/pages/BookDetailsPage.qml:358
 #: app/qml/pages/NowPlayingPage.qml:136
 msgctxt "@action:button"
 msgid "Play"
@@ -156,39 +182,51 @@ msgstr "Numeri di traccia mancanti o duplicati"
 msgid "Some files in the folder could not be read"
 msgstr "Alcuni file della cartella non sono leggibili"
 
-#: app/qml/components/SleepTimerButton.qml:15
+#: app/qml/components/SleepTimerButton.qml:17
+msgctxt "@info sleep timer"
+msgid "%1 chapter"
+msgid_plural "%1 chapters"
+msgstr[0] "%1 capitolo"
+msgstr[1] "%1 capitoli"
+
+#: app/qml/components/SleepTimerButton.qml:18
 msgctxt "@info sleep timer"
 msgid "End of chapter"
 msgstr "Fine del capitolo"
 
-#: app/qml/components/SleepTimerButton.qml:19
+#: app/qml/components/SleepTimerButton.qml:21
 msgctxt "@action:button"
 msgid "Sleep Timer"
 msgstr "Timer di spegnimento"
 
-#: app/qml/components/SleepTimerButton.qml:27
+#: app/qml/components/SleepTimerButton.qml:29
 msgctxt "@info:tooltip"
 msgid "Fading out — move the mouse or press a key to keep listening"
 msgstr "Dissolvenza in corso — muovi il mouse o premi un tasto per continuare ad ascoltare"
 
-#: app/qml/components/SleepTimerButton.qml:28
+#: app/qml/components/SleepTimerButton.qml:30
 msgctxt "@info:tooltip"
 msgid "Sleep timer"
 msgstr "Timer di spegnimento"
 
-#: app/qml/components/SleepTimerButton.qml:38
+#: app/qml/components/SleepTimerButton.qml:40
 msgctxt "@action:inmenu"
 msgid "%1 minute"
 msgid_plural "%1 minutes"
 msgstr[0] "%1 minuto"
 msgstr[1] "%1 minuti"
 
-#: app/qml/components/SleepTimerButton.qml:43
+#: app/qml/components/SleepTimerButton.qml:45
 msgctxt "@action:inmenu"
 msgid "End of Chapter"
 msgstr "Fine del capitolo"
 
-#: app/qml/components/SleepTimerButton.qml:53
+#: app/qml/components/SleepTimerButton.qml:52
+msgctxt "@action:inmenu"
+msgid "End of %1 Chapters"
+msgstr "Fine di %1 capitoli"
+
+#: app/qml/components/SleepTimerButton.qml:63
 msgctxt "@action:inmenu"
 msgid "Turn Off Sleep Timer"
 msgstr "Disattiva il timer di spegnimento"
@@ -207,6 +245,27 @@ msgstr "%1 min"
 msgctxt "@info duration in hours and minutes"
 msgid "%1 h %2 min"
 msgstr "%1 h %2 min"
+
+#: app/qml/components/TimeFormat.js:36
+msgctxt "@info time ago"
+msgid "%1 minute ago"
+msgid_plural "%1 minutes ago"
+msgstr[0] "%1 minuto fa"
+msgstr[1] "%1 minuti fa"
+
+#: app/qml/components/TimeFormat.js:40
+msgctxt "@info time ago"
+msgid "%1 hour ago"
+msgid_plural "%1 hours ago"
+msgstr[0] "%1 ora fa"
+msgstr[1] "%1 ore fa"
+
+#: app/qml/components/TimeFormat.js:42
+msgctxt "@info time ago"
+msgid "%1 day ago"
+msgid_plural "%1 days ago"
+msgstr[0] "%1 giorno fa"
+msgstr[1] "%1 giorni fa"
 
 #: app/qml/pages/BookDetailsPage.qml:49
 msgctxt "@title"
@@ -244,12 +303,12 @@ msgctxt "@action:inmenu"
 msgid "New Collection…"
 msgstr "Nuova raccolta…"
 
-#: app/qml/pages/BookDetailsPage.qml:127 app/qml/pages/LibraryPage.qml:508
+#: app/qml/pages/BookDetailsPage.qml:127 app/qml/pages/LibraryPage.qml:510
 msgctxt "@title:dialog"
 msgid "New Collection"
 msgstr "Nuova raccolta"
 
-#: app/qml/pages/BookDetailsPage.qml:132 app/qml/pages/LibraryPage.qml:512
+#: app/qml/pages/BookDetailsPage.qml:132 app/qml/pages/LibraryPage.qml:514
 msgctxt "@info:placeholder"
 msgid "Name"
 msgstr "Nome"
@@ -269,103 +328,140 @@ msgctxt "@info:placeholder"
 msgid "Note"
 msgstr "Nota"
 
-#: app/qml/pages/BookDetailsPage.qml:195
-msgid ""
-"This book's files are not available. Is the drive with your library "
-"connected?"
+#: app/qml/pages/BookDetailsPage.qml:187
+msgctxt "@title:dialog"
+msgid "Your Note"
+msgstr "La tua nota"
+
+#: app/qml/pages/BookDetailsPage.qml:196
+msgctxt "@info:placeholder"
+msgid "What you thought of it, what to remember…"
+msgstr "Cosa ne pensi, cosa ricordare…"
+
+#: app/qml/pages/BookDetailsPage.qml:222
+msgid "This book's files are not available. Is the drive with your library connected?"
 msgstr "I file di questo libro non sono disponibili. Il disco con la tua libreria è collegato?"
 
-#: app/qml/pages/BookDetailsPage.qml:201
+#: app/qml/pages/BookDetailsPage.qml:228
 msgid ""
 "This book may need a review:\n"
 "%1"
-msgstr "Questo libro potrebbe richiedere un controllo:\n%1"
+msgstr ""
+"Questo libro potrebbe richiedere un controllo:\n"
+"%1"
 
-#: app/qml/pages/BookDetailsPage.qml:238
+#: app/qml/pages/BookDetailsPage.qml:265
 msgctxt "@info %1 is a list of links"
 msgid "by %1"
 msgstr "di %1"
 
-#: app/qml/pages/BookDetailsPage.qml:247
+#: app/qml/pages/BookDetailsPage.qml:274
 msgctxt "@info %1 is a list of links"
 msgid "Read by %1"
 msgstr "Letto da %1"
 
-#: app/qml/pages/BookDetailsPage.qml:257
+#: app/qml/pages/BookDetailsPage.qml:284
 msgctxt "@info %1 is a link"
 msgid "Series: %1"
 msgstr "Serie: %1"
 
-#: app/qml/pages/BookDetailsPage.qml:303
+#: app/qml/pages/BookDetailsPage.qml:317
+msgctxt "@action:button"
+msgid "Rate %1 star"
+msgid_plural "Rate %1 stars"
+msgstr[0] "Valuta %1 stella"
+msgstr[1] "Valuta %1 stelle"
+
+#: app/qml/pages/BookDetailsPage.qml:320
+msgctxt "@info:tooltip"
+msgid "Clear rating"
+msgstr "Rimuovi valutazione"
+
+#: app/qml/pages/BookDetailsPage.qml:349
 msgctxt "@info"
 msgid "%1 left"
 msgstr "%1 rimanenti"
 
-#: app/qml/pages/BookDetailsPage.qml:310
+#: app/qml/pages/BookDetailsPage.qml:356
 msgctxt "@action:button"
 msgid "Play Again"
 msgstr "Riascolta"
 
-#: app/qml/pages/BookDetailsPage.qml:311
+#: app/qml/pages/BookDetailsPage.qml:357
 msgctxt "@action:button"
 msgid "Resume"
 msgstr "Riprendi"
 
-#: app/qml/pages/BookDetailsPage.qml:318
+#: app/qml/pages/BookDetailsPage.qml:364
 msgid "None of this book's files can be played."
 msgstr "Nessuno dei file di questo libro può essere riprodotto."
 
-#: app/qml/pages/BookDetailsPage.qml:336
+#: app/qml/pages/BookDetailsPage.qml:384
+msgctxt "@title:group"
+msgid "Your Note"
+msgstr "La tua nota"
+
+#: app/qml/pages/BookDetailsPage.qml:390
+msgctxt "@action:button"
+msgid "Add a Note…"
+msgstr "Aggiungi una nota…"
+
+#: app/qml/pages/BookDetailsPage.qml:390
+msgctxt "@action:button"
+msgid "Edit Note…"
+msgstr "Modifica nota…"
+
+#: app/qml/pages/BookDetailsPage.qml:407
 msgctxt "@title:group"
 msgid "%1 Chapter"
 msgid_plural "%1 Chapters"
 msgstr[0] "%1 capitolo"
 msgstr[1] "%1 capitoli"
 
-#: app/qml/pages/BookDetailsPage.qml:348
+#: app/qml/pages/BookDetailsPage.qml:419
 msgctxt "@info:tooltip"
 msgid "Play from here"
 msgstr "Riproduci da qui"
 
-#: app/qml/pages/BookDetailsPage.qml:368
+#: app/qml/pages/BookDetailsPage.qml:439
 msgctxt "@title:group"
 msgid "%1 Bookmark"
 msgid_plural "%1 Bookmarks"
 msgstr[0] "%1 segnalibro"
 msgstr[1] "%1 segnalibri"
 
-#: app/qml/pages/BookDetailsPage.qml:396
+#: app/qml/pages/BookDetailsPage.qml:467
 msgctxt "@info untitled bookmark"
 msgid "Bookmark"
 msgstr "Segnalibro"
 
-#: app/qml/pages/BookDetailsPage.qml:411
+#: app/qml/pages/BookDetailsPage.qml:482
 msgctxt "@action:button"
 msgid "Edit bookmark"
 msgstr "Modifica segnalibro"
 
-#: app/qml/pages/BookDetailsPage.qml:419
+#: app/qml/pages/BookDetailsPage.qml:490
 msgctxt "@action:button"
 msgid "Delete bookmark"
 msgstr "Elimina segnalibro"
 
-#: app/qml/pages/BookDetailsPage.qml:431
+#: app/qml/pages/BookDetailsPage.qml:502
 msgctxt "@title:group"
 msgid "%1 File"
 msgid_plural "%1 Files"
 msgstr[0] "%1 file"
 msgstr[1] "%1 file"
 
-#: app/qml/pages/BookDetailsPage.qml:445
+#: app/qml/pages/BookDetailsPage.qml:516
 msgid "%1 (missing)"
 msgstr "%1 (mancante)"
 
-#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:317
+#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:319
 msgctxt "@action:button"
 msgid "Grid"
 msgstr "Griglia"
 
-#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:318
+#: app/qml/pages/BooksPage.qml:52 app/qml/pages/LibraryPage.qml:320
 msgctxt "@action:button"
 msgid "List"
 msgstr "Elenco"
@@ -442,9 +538,7 @@ msgid "Saved. The book is being updated."
 msgstr "Salvato. Il libro è in aggiornamento."
 
 #: app/qml/pages/EditMetadataPage.qml:91
-msgid ""
-"Your changes are kept in Audium's library and never written to the audio "
-"files. Empty a field to use what the files say again."
+msgid "Your changes are kept in Audium's library and never written to the audio files. Empty a field to use what the files say again."
 msgstr "Le tue modifiche restano nella libreria di Audium e non vengono mai scritte nei file audio. Svuota un campo per tornare a quanto indicato nei file."
 
 #: app/qml/pages/EditMetadataPage.qml:131
@@ -456,7 +550,7 @@ msgctxt "@title"
 msgid "Library"
 msgstr "Libreria"
 
-#: app/qml/pages/LibraryPage.qml:51 app/qml/pages/SettingsPage.qml:72
+#: app/qml/pages/LibraryPage.qml:51 app/qml/pages/SettingsPage.qml:78
 msgctxt "@action:button"
 msgid "Rescan"
 msgstr "Aggiorna"
@@ -545,9 +639,7 @@ msgid "Your library is empty"
 msgstr "La tua libreria è vuota"
 
 #: app/qml/pages/LibraryPage.qml:188
-msgid ""
-"Add the folder where your audiobooks are. Audium only reads it and never "
-"changes your files."
+msgid "Add the folder where your audiobooks are. Audium only reads it and never changes your files."
 msgstr "Aggiungi la cartella dove si trovano i tuoi audiolibri. Audium la legge soltanto e non modifica mai i tuoi file."
 
 #: app/qml/pages/LibraryPage.qml:189
@@ -594,129 +686,137 @@ msgctxt "@item:inlistbox sort by"
 msgid "Recently Added"
 msgstr "Aggiunti di recente"
 
-#: app/qml/pages/LibraryPage.qml:281
+#: app/qml/pages/LibraryPage.qml:278
+msgctxt "@item:inlistbox sort by"
+msgid "Rating"
+msgstr "Valutazione"
+
+#: app/qml/pages/LibraryPage.qml:282
 msgctxt "@info:tooltip"
 msgid "Sort by"
 msgstr "Ordina per"
 
-#: app/qml/pages/LibraryPage.qml:294
+#: app/qml/pages/LibraryPage.qml:295
 msgctxt "@item:inlistbox show books"
 msgid "All Books"
 msgstr "Tutti i libri"
 
-#: app/qml/pages/LibraryPage.qml:295
+#: app/qml/pages/LibraryPage.qml:296
 msgctxt "@item:inlistbox show books"
 msgid "Not Started"
 msgstr "Non iniziati"
 
-#: app/qml/pages/LibraryPage.qml:296
+#: app/qml/pages/LibraryPage.qml:297
 msgctxt "@item:inlistbox show books"
 msgid "In Progress"
 msgstr "In corso"
 
-#: app/qml/pages/LibraryPage.qml:297
+#: app/qml/pages/LibraryPage.qml:298
 msgctxt "@item:inlistbox show books"
 msgid "Finished"
 msgstr "Finiti"
 
-#: app/qml/pages/LibraryPage.qml:301
+#: app/qml/pages/LibraryPage.qml:299
+msgctxt "@item:inlistbox show books"
+msgid "Rated"
+msgstr "Valutati"
+
+#: app/qml/pages/LibraryPage.qml:303
 msgctxt "@info:tooltip"
 msgid "Show"
 msgstr "Mostra"
 
-#: app/qml/pages/LibraryPage.qml:308
+#: app/qml/pages/LibraryPage.qml:310
 msgctxt "@item:inlistbox group shelves by"
 msgid "By Series"
 msgstr "Per serie"
 
-#: app/qml/pages/LibraryPage.qml:309
+#: app/qml/pages/LibraryPage.qml:311
 msgctxt "@item:inlistbox group shelves by"
 msgid "By Author"
 msgstr "Per autore"
 
-#: app/qml/pages/LibraryPage.qml:310
+#: app/qml/pages/LibraryPage.qml:312
 msgctxt "@item:inlistbox group shelves by"
 msgid "By Collection"
 msgstr "Per raccolta"
 
-#: app/qml/pages/LibraryPage.qml:319
+#: app/qml/pages/LibraryPage.qml:321
 msgctxt "@action:button"
 msgid "Bookshelf"
 msgstr "Scaffale"
 
-#: app/qml/pages/LibraryPage.qml:342
+#: app/qml/pages/LibraryPage.qml:344
 msgid "No books match “%1”"
 msgstr "Nessun libro corrisponde a “%1”"
 
-#: app/qml/pages/LibraryPage.qml:342
+#: app/qml/pages/LibraryPage.qml:344
 msgid "No books to show"
 msgstr "Nessun libro da mostrare"
 
-#: app/qml/pages/LibraryPage.qml:343
+#: app/qml/pages/LibraryPage.qml:345
 msgid "Choose “All Books” to see your whole library."
 msgstr "Scegli “Tutti i libri” per vedere l'intera libreria."
 
-#: app/qml/pages/LibraryPage.qml:402
+#: app/qml/pages/LibraryPage.qml:404
 msgid "No narrators known"
 msgstr "Nessun narratore conosciuto"
 
-#: app/qml/pages/LibraryPage.qml:403
-msgid ""
-"Narrators come from the books' tags, a reader.txt file, or your own edits."
+#: app/qml/pages/LibraryPage.qml:405
+msgid "Narrators come from the books' tags, a reader.txt file, or your own edits."
 msgstr "I narratori vengono dai tag dei libri, da un file reader.txt o dalle tue modifiche."
 
-#: app/qml/pages/LibraryPage.qml:441
-msgid ""
-"Collections are your own lists of books. Add books from their details page."
+#: app/qml/pages/LibraryPage.qml:443
+msgid "Collections are your own lists of books. Add books from their details page."
 msgstr "Le raccolte sono i tuoi elenchi di libri. Aggiungi libri dalla loro pagina dei dettagli."
 
-#: app/qml/pages/LibraryPage.qml:447
+#: app/qml/pages/LibraryPage.qml:449
 msgctxt "@action:button"
 msgid "New Collection…"
 msgstr "Nuova raccolta…"
 
-#: app/qml/pages/LibraryPage.qml:456
+#: app/qml/pages/LibraryPage.qml:458
 msgid "No collections yet"
 msgstr "Ancora nessuna raccolta"
 
-#: app/qml/pages/LibraryPage.qml:484
+#: app/qml/pages/LibraryPage.qml:486
 msgctxt "@action:inmenu"
 msgid "Rename…"
 msgstr "Rinomina…"
 
-#: app/qml/pages/LibraryPage.qml:489
+#: app/qml/pages/LibraryPage.qml:491
 msgctxt "@action:inmenu"
 msgid "Delete Collection"
 msgstr "Elimina raccolta"
 
-#: app/qml/pages/LibraryPage.qml:493
+#: app/qml/pages/LibraryPage.qml:495
 msgid "Collection “%1” deleted. Its books are still in your library."
 msgstr "Raccolta “%1” eliminata. I suoi libri sono ancora nella tua libreria."
 
-#: app/qml/pages/LibraryPage.qml:508
+#: app/qml/pages/LibraryPage.qml:510
 msgctxt "@title:dialog"
 msgid "Rename Collection"
 msgstr "Rinomina raccolta"
 
-#: app/qml/pages/LibraryPage.qml:522
+#: app/qml/pages/LibraryPage.qml:524
 msgid "The collection could not be created."
 msgstr "Impossibile creare la raccolta."
 
-#: app/qml/pages/LibraryPage.qml:535 app/qml/pages/SettingsPage.qml:324
+#: app/qml/pages/LibraryPage.qml:537 app/qml/pages/SettingsPage.qml:410
 msgctxt "@title:window"
 msgid "Add Library Folder"
 msgstr "Aggiungi cartella della libreria"
 
-#: app/qml/pages/LibraryPage.qml:546
+#: app/qml/pages/LibraryPage.qml:548
 msgctxt "@title:window"
 msgid "Open Audio Files"
 msgstr "Apri file audio"
 
-#: app/qml/pages/LibraryPage.qml:549
+#: app/qml/pages/LibraryPage.qml:551
 msgid "Audio files (%1)"
 msgstr "File audio (%1)"
 
-#: app/qml/pages/LibraryPage.qml:550 app/qml/pages/SettingsPage.qml:231
+#: app/qml/pages/LibraryPage.qml:552 app/qml/pages/SettingsPage.qml:315
 msgid "All files (%1)"
 msgstr "Tutti i file (%1)"
 
@@ -804,12 +904,37 @@ msgctxt "@info volume percentage"
 msgid "%1%"
 msgstr "%1%"
 
-#: app/qml/pages/NowPlayingPage.qml:202
+#: app/qml/pages/NowPlayingPage.qml:199 app/qml/pages/SettingsPage.qml:130
+msgctxt "@label"
+msgid "Audio:"
+msgstr "Audio:"
+
+#: app/qml/pages/NowPlayingPage.qml:200 app/qml/pages/SettingsPage.qml:131
+msgctxt "@option:check"
+msgid "Skip silences"
+msgstr "Salta i silenzi"
+
+#: app/qml/pages/NowPlayingPage.qml:204
+msgctxt "@info:tooltip"
+msgid "Play long pauses fast"
+msgstr "Riproduci velocemente le pause lunghe"
+
+#: app/qml/pages/NowPlayingPage.qml:209 app/qml/pages/SettingsPage.qml:143
+msgctxt "@option:check"
+msgid "Voice boost"
+msgstr "Voce in evidenza"
+
+#: app/qml/pages/NowPlayingPage.qml:213
+msgctxt "@info:tooltip"
+msgid "Make quiet narration louder and even out the volume"
+msgstr "Alza la voce bassa e uniforma il volume"
+
+#: app/qml/pages/NowPlayingPage.qml:222
 msgctxt "@title:group"
 msgid "Chapters"
 msgstr "Capitoli"
 
-#: app/qml/pages/NowPlayingPage.qml:219
+#: app/qml/pages/NowPlayingPage.qml:239
 msgctxt "@item untitled chapter"
 msgid "Chapter %1"
 msgstr "Capitolo %1"
@@ -819,271 +944,319 @@ msgctxt "@title"
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: app/qml/pages/SettingsPage.qml:26
+#: app/qml/pages/SettingsPage.qml:32
 msgctxt "@title:group"
 msgid "Library Folders"
 msgstr "Cartelle della libreria"
 
-#: app/qml/pages/SettingsPage.qml:31
-msgid ""
-"Audium only reads these folders. It never changes, moves, renames or deletes "
-"your audio files."
+#: app/qml/pages/SettingsPage.qml:37
+msgid "Audium only reads these folders. It never changes, moves, renames or deletes your audio files."
 msgstr "Audium legge soltanto queste cartelle. Non modifica, sposta, rinomina né elimina mai i tuoi file audio."
 
-#: app/qml/pages/SettingsPage.qml:52
+#: app/qml/pages/SettingsPage.qml:58
 msgctxt "@action:button"
 msgid "Remove"
 msgstr "Rimuovi"
 
-#: app/qml/pages/SettingsPage.qml:54
+#: app/qml/pages/SettingsPage.qml:60
 msgctxt "@info:tooltip"
 msgid "Remove from the library (files are not touched)"
 msgstr "Rimuovi dalla libreria (i file non vengono toccati)"
 
-#: app/qml/pages/SettingsPage.qml:66
+#: app/qml/pages/SettingsPage.qml:72
 msgctxt "@action:button"
 msgid "Add Folder…"
 msgstr "Aggiungi cartella…"
 
-#: app/qml/pages/SettingsPage.qml:78
+#: app/qml/pages/SettingsPage.qml:84
 msgctxt "@action:button"
 msgid "Re-read Everything"
 msgstr "Rileggi tutto"
 
-#: app/qml/pages/SettingsPage.qml:80
+#: app/qml/pages/SettingsPage.qml:86
 msgctxt "@info:tooltip"
-msgid ""
-"Also re-read folders that did not change, e.g. after editing desc.txt or "
-"metadata.json"
+msgid "Also re-read folders that did not change, e.g. after editing desc.txt or metadata.json"
 msgstr "Rileggi anche le cartelle non modificate, per esempio dopo aver modificato desc.txt o metadata.json"
 
-#: app/qml/pages/SettingsPage.qml:94
+#: app/qml/pages/SettingsPage.qml:100
 msgctxt "@title:group"
 msgid "Playback"
 msgstr "Riproduzione"
 
-#: app/qml/pages/SettingsPage.qml:99
+#: app/qml/pages/SettingsPage.qml:105
 msgctxt "@label:spinbox"
 msgid "Skip back:"
 msgstr "Salta indietro:"
 
-#: app/qml/pages/SettingsPage.qml:103 app/qml/pages/SettingsPage.qml:112
+#: app/qml/pages/SettingsPage.qml:109 app/qml/pages/SettingsPage.qml:118
 msgctxt "@item:spinbox"
 msgid "%1 second"
 msgid_plural "%1 seconds"
 msgstr[0] "%1 secondo"
 msgstr[1] "%1 secondi"
 
-#: app/qml/pages/SettingsPage.qml:108
+#: app/qml/pages/SettingsPage.qml:114
 msgctxt "@label:spinbox"
 msgid "Skip forward:"
 msgstr "Salta avanti:"
 
-#: app/qml/pages/SettingsPage.qml:117
+#: app/qml/pages/SettingsPage.qml:123
 msgctxt "@label"
 msgid "Speed:"
 msgstr "Velocità:"
 
-#: app/qml/pages/SettingsPage.qml:120
+#: app/qml/pages/SettingsPage.qml:126
 msgid "Each book remembers its own speed."
 msgstr "Ogni libro ricorda la propria velocità."
 
-#: app/qml/pages/SettingsPage.qml:124
+#: app/qml/pages/SettingsPage.qml:138
+msgid "Long pauses play fast. Positions, chapters and bookmarks stay exact."
+msgstr "Le pause lunghe vengono riprodotte velocemente. Posizioni, capitoli e segnalibri restano esatti."
+
+#: app/qml/pages/SettingsPage.qml:150
+msgid "Makes quiet narration louder and evens out the volume."
+msgstr "Alza la voce bassa e uniforma il volume."
+
+#: app/qml/pages/SettingsPage.qml:155
 msgctxt "@label"
 msgid "Closing the window:"
 msgstr "Alla chiusura della finestra:"
 
-#: app/qml/pages/SettingsPage.qml:125
+#: app/qml/pages/SettingsPage.qml:156
 msgctxt "@option:check"
 msgid "Keep playing in the system tray"
 msgstr "Continua la riproduzione nel vassoio di sistema"
 
-#: app/qml/pages/SettingsPage.qml:133
+#: app/qml/pages/SettingsPage.qml:164
+msgctxt "@title:group"
+msgid "Sleep Timer"
+msgstr "Timer di spegnimento"
+
+#: app/qml/pages/SettingsPage.qml:170
+msgctxt "@label"
+msgid "At night:"
+msgstr "Di notte:"
+
+#: app/qml/pages/SettingsPage.qml:171
+msgctxt "@option:check"
+msgid "Start a sleep timer by itself"
+msgstr "Avvia da solo un timer di spegnimento"
+
+#: app/qml/pages/SettingsPage.qml:176
+msgctxt "@label:spinbox"
+msgid "Night starts:"
+msgstr "Inizio della notte:"
+
+#: app/qml/pages/SettingsPage.qml:186
+msgctxt "@label:spinbox"
+msgid "Night ends:"
+msgstr "Fine della notte:"
+
+#: app/qml/pages/SettingsPage.qml:196
+msgctxt "@label:spinbox"
+msgid "Timer:"
+msgstr "Timer:"
+
+#: app/qml/pages/SettingsPage.qml:202
+msgctxt "@item:spinbox"
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuto"
+msgstr[1] "%1 minuti"
+
+#: app/qml/pages/SettingsPage.qml:209
+msgid "When you start listening at night, a sleep timer starts. Turn it off and no other starts until morning."
+msgstr "Quando inizi ad ascoltare di notte, parte un timer di spegnimento. Se lo disattivi, non ne parte un altro fino al mattino."
+
+#: app/qml/pages/SettingsPage.qml:217
 msgctxt "@title:group"
 msgid "Appearance"
 msgstr "Aspetto"
 
-#: app/qml/pages/SettingsPage.qml:139
+#: app/qml/pages/SettingsPage.qml:223
 msgctxt "@label:listbox"
 msgid "Colours:"
 msgstr "Colori:"
 
-#: app/qml/pages/SettingsPage.qml:142
+#: app/qml/pages/SettingsPage.qml:226
 msgctxt "@item:inlistbox colour theme"
 msgid "System (Breeze)"
 msgstr "Sistema (Brezza)"
 
-#: app/qml/pages/SettingsPage.qml:143
+#: app/qml/pages/SettingsPage.qml:227
 msgctxt "@item:inlistbox colour theme"
 msgid "Dracula"
 msgstr "Dracula"
 
-#: app/qml/pages/SettingsPage.qml:144
+#: app/qml/pages/SettingsPage.qml:228
 msgctxt "@item:inlistbox colour theme"
 msgid "Nord"
 msgstr "Nord"
 
-#: app/qml/pages/SettingsPage.qml:153
+#: app/qml/pages/SettingsPage.qml:237
 msgctxt "@title:group"
 msgid "Your Data"
 msgstr "I tuoi dati"
 
-#: app/qml/pages/SettingsPage.qml:158
-msgid ""
-"Export saves your progress, bookmarks, listening history, edits, collections "
-"and settings to a file you can import here or on another computer. Books are "
-"recognised by their content, not by where the files are."
+#: app/qml/pages/SettingsPage.qml:242
+msgid "Export saves your progress, bookmarks, listening history, edits, collections and settings to a file you can import here or on another computer. Books are recognised by their content, not by where the files are."
 msgstr "Esporta salva i tuoi progressi, segnalibri, cronologia di ascolto, modifiche, raccolte e impostazioni in un file che puoi importare qui o su un altro computer. I libri vengono riconosciuti dal loro contenuto, non dalla posizione dei file."
 
-#: app/qml/pages/SettingsPage.qml:166
+#: app/qml/pages/SettingsPage.qml:250
 msgctxt "@action:button"
 msgid "Export…"
 msgstr "Esporta…"
 
-#: app/qml/pages/SettingsPage.qml:172
+#: app/qml/pages/SettingsPage.qml:256
 msgctxt "@action:button"
 msgid "Import…"
 msgstr "Importa…"
 
-#: app/qml/pages/SettingsPage.qml:178
+#: app/qml/pages/SettingsPage.qml:262
 msgctxt "@action:button"
 msgid "Back Up Database…"
 msgstr "Backup del database…"
 
-#: app/qml/pages/SettingsPage.qml:180
+#: app/qml/pages/SettingsPage.qml:264
 msgctxt "@info:tooltip"
 msgid "Save a complete copy of Audium's library database"
 msgstr "Salva una copia completa del database della libreria di Audium"
 
-#: app/qml/pages/SettingsPage.qml:187
+#: app/qml/pages/SettingsPage.qml:271
 msgctxt "@action:button"
 msgid "Reset Statistics…"
 msgstr "Azzera statistiche…"
 
-#: app/qml/pages/SettingsPage.qml:195
+#: app/qml/pages/SettingsPage.qml:279
 msgctxt "@title:group"
 msgid "About"
 msgstr "Informazioni"
 
-#: app/qml/pages/SettingsPage.qml:200
+#: app/qml/pages/SettingsPage.qml:284
 msgid ""
 "Audium %1 — offline audiobook player.\n"
 "Library database: %2"
-msgstr "Audium %1 — lettore di audiolibri offline.\nDatabase della libreria: %2"
+msgstr ""
+"Audium %1 — lettore di audiolibri offline.\n"
+"Database della libreria: %2"
 
-#: app/qml/pages/SettingsPage.qml:211
+#: app/qml/pages/SettingsPage.qml:295
 msgctxt "@title:window"
 msgid "Export Audium Data"
 msgstr "Esporta i dati di Audium"
 
-#: app/qml/pages/SettingsPage.qml:214 app/qml/pages/SettingsPage.qml:231
+#: app/qml/pages/SettingsPage.qml:298 app/qml/pages/SettingsPage.qml:315
 msgid "Audium export (%1)"
 msgstr "Esportazione di Audium (%1)"
 
-#: app/qml/pages/SettingsPage.qml:216
+#: app/qml/pages/SettingsPage.qml:300
 msgid "Exported."
 msgstr "Esportato."
 
-#: app/qml/pages/SettingsPage.qml:220
+#: app/qml/pages/SettingsPage.qml:304
 msgctxt "@title:window"
 msgid "Back Up Library Database"
 msgstr "Backup del database della libreria"
 
-#: app/qml/pages/SettingsPage.qml:223
+#: app/qml/pages/SettingsPage.qml:307
 msgid "SQLite database (%1)"
 msgstr "Database SQLite (%1)"
 
-#: app/qml/pages/SettingsPage.qml:225
+#: app/qml/pages/SettingsPage.qml:309
 msgid "Database backed up."
 msgstr "Backup del database eseguito."
 
-#: app/qml/pages/SettingsPage.qml:229
+#: app/qml/pages/SettingsPage.qml:313
 msgctxt "@title:window"
 msgid "Import Audium Data"
 msgstr "Importa i dati di Audium"
 
-#: app/qml/pages/SettingsPage.qml:247
+#: app/qml/pages/SettingsPage.qml:331
 msgctxt "@title:dialog"
 msgid "Reset Statistics?"
 msgstr "Azzerare le statistiche?"
 
-#: app/qml/pages/SettingsPage.qml:248
-msgid ""
-"All listening history will be deleted: time listened, streaks, the daily "
-"chart and the most listened books. Your progress, bookmarks and finished "
-"books are kept. This cannot be undone, unless you have an export or a "
-"database backup."
+#: app/qml/pages/SettingsPage.qml:332
+msgid "All listening history will be deleted: time listened, streaks, the daily chart and the most listened books. Your progress, bookmarks and finished books are kept. This cannot be undone, unless you have an export or a database backup."
 msgstr "Tutta la cronologia di ascolto verrà eliminata: tempo ascoltato, serie di giorni, il grafico giornaliero e i libri più ascoltati. I tuoi progressi, segnalibri e libri finiti vengono mantenuti. L'operazione non può essere annullata, a meno che tu non abbia un'esportazione o un backup del database."
 
-#: app/qml/pages/SettingsPage.qml:252
+#: app/qml/pages/SettingsPage.qml:336
 msgctxt "@action:button"
 msgid "Reset Statistics"
 msgstr "Azzera statistiche"
 
-#: app/qml/pages/SettingsPage.qml:254
+#: app/qml/pages/SettingsPage.qml:338
 msgid "Statistics reset."
 msgstr "Statistiche azzerate."
 
-#: app/qml/pages/SettingsPage.qml:265
+#: app/qml/pages/SettingsPage.qml:349
 msgctxt "@title:dialog"
 msgid "Import"
 msgstr "Importa"
 
-#: app/qml/pages/SettingsPage.qml:270
+#: app/qml/pages/SettingsPage.qml:354
 msgid "Imported."
 msgstr "Importato."
 
-#: app/qml/pages/SettingsPage.qml:277
+#: app/qml/pages/SettingsPage.qml:361
 msgid "1 book in the file is in your library."
 msgid_plural "%1 of %2 books in the file are in your library."
 msgstr[0] "1 libro del file è nella tua libreria."
 msgstr[1] "%1 libri su %2 del file sono nella tua libreria."
 
-#: app/qml/pages/SettingsPage.qml:282
+#: app/qml/pages/SettingsPage.qml:366
 msgid "Listening positions to update"
 msgstr "Posizioni di ascolto da aggiornare"
 
-#: app/qml/pages/SettingsPage.qml:283
+#: app/qml/pages/SettingsPage.qml:367
 msgid "Positions kept because yours are newer"
 msgstr "Posizioni mantenute perché le tue sono più recenti"
 
-#: app/qml/pages/SettingsPage.qml:284
+#: app/qml/pages/SettingsPage.qml:368
 msgid "Bookmarks to add"
 msgstr "Segnalibri da aggiungere"
 
-#: app/qml/pages/SettingsPage.qml:285
+#: app/qml/pages/SettingsPage.qml:369
 msgid "Listening sessions to add"
 msgstr "Sessioni di ascolto da aggiungere"
 
-#: app/qml/pages/SettingsPage.qml:286
+#: app/qml/pages/SettingsPage.qml:370
 msgid "Metadata edits to apply"
 msgstr "Modifiche ai metadati da applicare"
 
-#: app/qml/pages/SettingsPage.qml:287
+#: app/qml/pages/SettingsPage.qml:371
 msgid "Metadata edits kept because yours are newer"
 msgstr "Modifiche ai metadati mantenute perché le tue sono più recenti"
 
-#: app/qml/pages/SettingsPage.qml:288
+#: app/qml/pages/SettingsPage.qml:372
 msgid "Book speeds to set"
 msgstr "Velocità dei libri da impostare"
 
-#: app/qml/pages/SettingsPage.qml:289
+#: app/qml/pages/SettingsPage.qml:373
+msgid "Ratings to set"
+msgstr "Valutazioni da impostare"
+
+#: app/qml/pages/SettingsPage.qml:374
+msgid "Notes to add"
+msgstr "Note da aggiungere"
+
+#: app/qml/pages/SettingsPage.qml:375
 msgid "Collections to create"
 msgstr "Raccolte da creare"
 
-#: app/qml/pages/SettingsPage.qml:290
+#: app/qml/pages/SettingsPage.qml:376
 msgid "Books to add to collections"
 msgstr "Libri da aggiungere alle raccolte"
 
-#: app/qml/pages/SettingsPage.qml:291
+#: app/qml/pages/SettingsPage.qml:377
 msgid "Settings to change"
 msgstr "Impostazioni da modificare"
 
-#: app/qml/pages/SettingsPage.qml:310
+#: app/qml/pages/SettingsPage.qml:396
 msgid "Nothing to change: your library already has everything in this file."
 msgstr "Niente da modificare: la tua libreria contiene già tutto ciò che è in questo file."
 
-#: app/qml/pages/SettingsPage.qml:317
+#: app/qml/pages/SettingsPage.qml:403
 msgid "Not in your library, skipped: %1"
 msgstr "Non nella tua libreria, saltato: %1"
 
@@ -1102,9 +1275,7 @@ msgid "The book was split."
 msgstr "Il libro è stato diviso."
 
 #: app/qml/pages/SplitBookPage.qml:54
-msgid ""
-"Check the files that belong to a different book. They are moved to a new "
-"book; the files themselves are not touched."
+msgid "Check the files that belong to a different book. They are moved to a new book; the files themselves are not touched."
 msgstr "Seleziona i file che appartengono a un altro libro. Vengono spostati in un nuovo libro; i file stessi non vengono toccati."
 
 #: app/qml/pages/StatsPage.qml:22
@@ -1117,8 +1288,7 @@ msgid "No listening recorded yet"
 msgstr "Ancora nessun ascolto registrato"
 
 #: app/qml/pages/StatsPage.qml:64
-msgid ""
-"Statistics appear here once you have listened to books from your library."
+msgid "Statistics appear here once you have listened to books from your library."
 msgstr "Le statistiche appaiono qui quando avrai ascoltato libri della tua libreria."
 
 #: app/qml/pages/StatsPage.qml:75
@@ -1182,12 +1352,17 @@ msgid_plural "%1 books finished this week"
 msgstr[0] "%1 libro finito questa settimana"
 msgstr[1] "%1 libri finiti questa settimana"
 
-#: app/qml/pages/StatsPage.qml:97
+#: app/qml/pages/StatsPage.qml:99
+msgctxt "@info %1 a duration"
+msgid "Skipping silences saved you %1."
+msgstr "Saltare i silenzi ti ha fatto risparmiare %1."
+
+#: app/qml/pages/StatsPage.qml:107
 msgctxt "@title:group"
 msgid "Listening per day, last 30 days"
 msgstr "Ascolto al giorno, ultimi 30 giorni"
 
-#: app/qml/pages/StatsPage.qml:110
+#: app/qml/pages/StatsPage.qml:120
 msgctxt "@title:group"
 msgid "Most Listened"
 msgstr "Più ascoltati"

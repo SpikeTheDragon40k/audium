@@ -199,4 +199,35 @@ inline QQuickItem *visibleButtonWithText(QQuickWindow *window, const QString &te
     }
     return nullptr;
 }
+// Scrolls the scroll view that holds the enabled button showing `text` until
+// the button is on screen (as a person scrolls down a long page). Returns the
+// button, or nullptr if there is none on screen.
+inline QQuickItem *scrollToButtonWithText(QQuickWindow *window, const QString &text)
+{
+    QList<QQuickItem *> items;
+    collectItems(window->contentItem()->parentItem() ? window->contentItem()->parentItem() : window->contentItem(), items);
+    QQuickItem *button = nullptr;
+    for (QQuickItem *item : std::as_const(items)) {
+        if (item->property("text").toString() == text && item->inherits("QQuickAbstractButton") && item->isVisible() && item->isEnabled()) {
+            button = item;
+            break;
+        }
+    }
+    if (!button) {
+        return nullptr;
+    }
+    QQuickItem *flickable = button->parentItem();
+    while (flickable && !flickable->inherits("QQuickFlickable")) {
+        flickable = flickable->parentItem();
+    }
+    if (flickable) {
+        // Scroll so the button sits in the middle of the view, clamped to the content.
+        const qreal buttonY = button->mapToItem(flickable->property("contentItem").value<QQuickItem *>(), QPointF(0, 0)).y();
+        const qreal maxY = qMax<qreal>(0, flickable->property("contentHeight").toReal() - flickable->height());
+        const qreal target = qBound<qreal>(0, buttonY - flickable->height() / 2, maxY);
+        flickable->setProperty("contentY", target + flickable->property("originY").toReal());
+        QTest::qWait(50);
+    }
+    return visibleButtonWithText(window, text);
+}
 } // namespace uitest

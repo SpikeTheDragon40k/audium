@@ -1548,3 +1548,213 @@ mod portability {
         );
     }
 }
+
+mod ratings_notes_and_saved_time {
+    use super::*;
+    use crate::read::{BookQuery, Sort};
+    use crate::{organize, playback, portable, stats};
+
+    /// A track with its own partial hash, so imports match books by it.
+    fn hashed(path: String, hash: u8, ms: i64) -> TrackWrite {
+        TrackWrite {
+            partial_hash: Some(vec![hash; 8]),
+            ..track(&path, ms)
+        }
+    }
+
+    fn library(db: &mut Database, root: &str) -> (BookId, BookId, BookId) {
+        let lib = write::add_library(db, Path::new(root)).expect("lib");
+        write::apply(
+            db,
+            lib,
+            &ScanChanges {
+                books: vec![
+                    book(
+                        BookTarget::New(uid(1)),
+                        "Alpha",
+                        &["A"],
+                        vec![hashed(format!("{root}/a.m4b"), 1, 1000)],
+                    ),
+                    book(
+                        BookTarget::New(uid(2)),
+                        "Beta",
+                        &["B"],
+                        vec![hashed(format!("{root}/b.m4b"), 2, 2000)],
+                    ),
+                    book(
+                        BookTarget::New(uid(3)),
+                        "Gamma",
+                        &["C"],
+                        vec![hashed(format!("{root}/c.m4b"), 3, 3000)],
+                    ),
+                ],
+                ..Default::default()
+            },
+        )
+        .expect("apply");
+        (
+            book_id_by_title(db, "Alpha"),
+            book_id_by_title(db, "Beta"),
+            book_id_by_title(db, "Gamma"),
+        )
+    }
+
+    fn titles(db: &Database, filter: BookFilter, sort: Sort) -> Vec<String> {
+        read::query_list(
+            db.conn(),
+            &BookQuery {
+                filter,
+                sort,
+                ..BookQuery::default()
+            },
+        )
+        .expect("query")
+        .into_iter()
+        .map(|b| b.title)
+        .collect()
+    }
+
+    #[test]
+    fn rating_and_note_are_set_cleared_and_validated() {
+        let (_dir, mut db) = db();
+        let (alpha, beta, _) = library(&mut db, "/books");
+        assert_eq!(
+            organize::rating_and_note(db.conn(), alpha).expect("r"),
+            (None, None)
+        );
+        organize::set_rating(db.conn(), alpha, Some(4)).expect("rate");
+        organize::set_note(
+            db.conn(),
+            alpha,
+            "  Loved the narrator.\n\nRe-listen ch. 3  ",
+        )
+        .expect("note");
+        assert_eq!(
+            organize::rating_and_note(db.conn(), alpha).expect("r"),
+            (
+                Some(4),
+                Some("Loved the narrator.\n\nRe-listen ch. 3".to_owned())
+            )
+        );
+        // The per-book speed lives in the same row and is untouched.
+        playback::set_book_speed(db.conn(), alpha, 1.5).expect("speed");
+        organize::set_rating(db.conn(), alpha, Some(9)).expect("out of range clears");
+        organize::set_note(db.conn(), alpha, "   ").expect("blank clears");
+        assert_eq!(
+            organize::rating_and_note(db.conn(), alpha).expect("r"),
+            (None, None)
+        );
+        assert_eq!(
+            playback::book_speed(db.conn(), alpha).expect("s"),
+            Some(1.5)
+        );
+        // A rating alone does not invent a speed.
+        organize::set_rating(db.conn(), beta, Some(2)).expect("rate");
+        assert_eq!(playback::book_speed(db.conn(), beta).expect("s"), None);
+        // The database refuses an invalid rating written behind our back.
+        assert!(
+            db.conn()
+                .execute(
+                    "UPDATE book_settings SET rating = 6 WHERE book_id = ?1",
+                    [beta.0]
+                )
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn rating_sort_and_filter() {
+        let (_dir, mut db) = db();
+        let (alpha, beta, gamma) = library(&mut db, "/books");
+        organize::set_rating(db.conn(), gamma, Some(5)).expect("rate");
+        organize::set_rating(db.conn(), alpha, Some(3)).expect("rate");
+        organize::set_note(db.conn(), beta, "noted, not rated").expect("note");
+        assert_eq!(
+            titles(&db, BookFilter::All, Sort::Rating),
+            ["Gamma", "Alpha", "Beta"],
+            "best first, unrated last"
+        );
+        assert_eq!(
+            titles(&db, BookFilter::Rated, Sort::Title),
+            ["Alpha", "Gamma"]
+        );
+        let ratings: Vec<Option<u8>> = read::list_books(db.conn(), BookFilter::All)
+            .expect("list")
+            .into_iter()
+            .map(|b| b.rating)
+            .collect();
+        assert_eq!(ratings, [Some(3), None, Some(5)], "in title order");
+    }
+
+    #[test]
+    fn merging_keeps_the_targets_rating_and_fills_gaps() {
+        let (_dir, mut db) = db();
+        let (alpha, beta, gamma) = library(&mut db, "/books");
+        organize::set_rating(db.conn(), alpha, Some(5)).expect("rate");
+        organize::set_rating(db.conn(), beta, Some(1)).expect("rate");
+        organize::set_note(db.conn(), beta, "from Beta").expect("note");
+        organize::set_note(db.conn(), gamma, "from Gamma").expect("note");
+        organize::merge_books(&mut db, alpha, &[beta, gamma], 10).expect("merge");
+        assert_eq!(
+            organize::rating_and_note(db.conn(), alpha).expect("r"),
+            (Some(5), Some("from Beta".to_owned()))
+        );
+    }
+
+    #[test]
+    fn export_import_carries_ratings_and_notes() {
+        let (_a_dir, mut a) = db();
+        let (alpha, beta, _) = library(&mut a, "/home/me/books");
+        organize::set_rating(a.conn(), alpha, Some(4)).expect("rate");
+        organize::set_note(a.conn(), beta, "Great ending").expect("note");
+        playback::add_silence_saved(a.conn(), 60_000).expect("saved");
+        let doc = portable::export(a.conn(), "test", 5).expect("export");
+        assert_eq!(
+            doc.books.len(),
+            2,
+            "books with only a rating or note are exported"
+        );
+        assert!(!doc.settings.contains_key(playback::SILENCE_SAVED_KEY));
+        let parsed = portable::from_json(&portable::to_json(&doc).expect("json")).expect("parse");
+
+        // Another computer: Beta already has a note there, which is kept.
+        let (_b_dir, mut b) = db();
+        let (b_alpha, b_beta, _) = library(&mut b, "/mnt/other");
+        organize::set_note(b.conn(), b_beta, "Mine").expect("note");
+        let plan = portable::plan_import(b.conn(), &parsed).expect("plan");
+        assert_eq!((plan.summary.ratings_set, plan.summary.notes_set), (1, 0));
+        portable::apply_import(&mut b, &plan).expect("apply");
+        assert_eq!(
+            organize::rating_and_note(b.conn(), b_alpha).expect("r"),
+            (Some(4), None)
+        );
+        assert_eq!(
+            organize::rating_and_note(b.conn(), b_beta).expect("r"),
+            (None, Some("Mine".to_owned()))
+        );
+        let again = portable::plan_import(b.conn(), &parsed).expect("plan again");
+        assert_eq!(again.summary.changes(), 0, "{:?}", again.summary);
+
+        // A file from an older Audium (no rating or note fields) still imports.
+        let old =
+            br#"{"format":"audium-export","schema_version":1,"exported_at":1,"app_version":"1.2.0",
+            "books":[{"fingerprint":{"title":"x","author":"","duration_ms":1},"title":"X"}]}"#;
+        let doc = portable::from_json(old).expect("older file");
+        assert_eq!(
+            (doc.books[0].rating, doc.books[0].note.as_deref()),
+            (None, None)
+        );
+    }
+
+    #[test]
+    fn silence_time_saved_adds_up_and_resets_with_the_statistics() {
+        let (_dir, db) = db();
+        assert_eq!(playback::silence_saved(db.conn()).expect("s"), 0);
+        playback::add_silence_saved(db.conn(), 1_500).expect("add");
+        playback::add_silence_saved(db.conn(), 2_500).expect("add");
+        playback::add_silence_saved(db.conn(), -7).expect("negative ignored");
+        assert_eq!(playback::silence_saved(db.conn()).expect("s"), 4_000);
+        stats::clear_listening(db.conn()).expect("reset");
+        assert_eq!(playback::silence_saved(db.conn()).expect("s"), 0);
+    }
+}

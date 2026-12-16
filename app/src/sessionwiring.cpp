@@ -40,6 +40,17 @@ SessionWiring::SessionWiring(PlaybackController *player, PlaybackSession *sessio
     connect(player, &PlaybackController::endOfBook, this, [this] {
         m_session->onEndOfBook();
     });
+    connect(player, &PlaybackController::silenceSkipped, this, [this](qint64 savedMs) {
+        m_session->onSilenceSkipped(savedMs);
+    });
+    // The audio effects are settings of the session, applied to the player.
+    const auto applyEffects = [this] {
+        m_player->setSkipSilence(m_session->getSkipSilence());
+        m_player->setVoiceBoost(m_session->getVoiceBoost());
+    };
+    connect(session, &PlaybackSession::skipSilenceChanged, this, applyEffects);
+    connect(session, &PlaybackSession::voiceBoostChanged, this, applyEffects);
+    applyEffects();
 
     if (QCoreApplication *app = QCoreApplication::instance()) {
         connect(app, &QCoreApplication::aboutToQuit, this, [this] {

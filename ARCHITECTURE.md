@@ -100,7 +100,7 @@ Reproducibility: `rust-toolchain.toml` (1.99.1) and a committed `Cargo.lock`. Th
 It contains no mpv types.
 
 `MpvPlaybackBackend` configuration and behaviour:
-- options: `vo=null`, `video=no`, `af=scaletempo2`, `keep-open=yes`, `gapless-audio=weak`;
+- options: `vo=null`, `video=no`, `af=scaletempo2` (plus the skip-silence and voice-boost filters when on, §12), `keep-open=yes`, `gapless-audio=weak`;
 - a multi-file book loads as one playlist, and properties are observed;
 - events: `mpv_set_wakeup_callback` → `QMetaObject::invokeMethod(Qt::QueuedConnection)` → drain `mpv_wait_event(0)` on the Qt thread;
 - rate is clamped to 0.5–3.0.
@@ -157,7 +157,7 @@ Tables:
 - `series`, `collections`, `collection_books`
 - `bookmarks`
 - `progress`: track_id + offset_ms, book_position_ms, finished_at
-- `book_settings`, `sessions`
+- `book_settings` (speed, and since migration 0004 the user's rating 1–5 and note), `sessions`
 - `overrides`: book_id, field, value
 - `settings`
 - `review_queue`: book_id, reason
@@ -237,6 +237,10 @@ There's no async runtime. Rust worker threads never touch QObjects.
   - `aboutToQuit` → `shutdown()`, which saves and flushes.
 - **Finished:** `progress.finished_at` is kept as history. A book counts as finished while `finished_at >= updated_at`, so any later save means it was restarted. After finishing, the final position is never saved again; replay starts at 0. The backend knows "the end was reached" from its own flag (set at the end of the last track, cleared by any load, seek or stop), not from mpv's `eof-reached`: right after a new book is loaded that property can still describe the previous file, and playing the new book then restarted it at 0 (fixed in 1.1.0).
 - **Sleep timer:** counts only while playing, ticked by position updates. The last 10 s fade the output through `PlaybackController::setVolumeFactor`; the user's volume never changes. Mouse, key, wheel and touch events anywhere in Audium (an application event filter) extend a fading timer: minutes restart, "end of chapter" moves to the next chapter's end. Only for library books.
+  - **End of N chapters:** `core::sleep::end_of_chapters` gives the end of the Nth chapter from the position; `sleepChaptersLeft` counts down for the UI.
+  - **At night:** when a library book starts playing inside the daily window (`autoSleepFrom`–`autoSleepTo`, minutes since local midnight, may wrap past midnight; `core::sleep::in_daily_window`), a minutes timer starts by itself (`autoSleepStarted`, shown as a notification with "Turn Off"). Turning it off keeps it off until playback starts outside the window.
+- **"Where was I":** resuming saved progress that is at least 30 min old emits `resumed(chapter, lastPlayedAt)`; Main.qml shows it with a "Back 30 s" action.
+- **Skip silences and voice boost (mpv backend):** the filter chain is `@silence:lavfi=[silencedetect=n=-40dB:d=0.6]`, optionally `@voice:lavfi=[speechnorm=e=6:r=0.0001:l=1]`, then `scaletempo2=max-speed=8`. ffmpeg's `silenceremove` was tried and rejected: mpv's `time-pos` follows the shortened output, so positions, chapters and saved progress drift (a 24 s file ended at 12.7 s). Instead, `silencedetect` reports each pause through the observed `af-metadata/silence` property, and the backend raises mpv's `speed` to `min(8, max(4, 3 × rate))` until the pause ends, then restores the user's rate. Positions stay exact; `rate` (and `rateChanged`) never shows the fast speed. Detection needs 0.6 s of silence, so the first 0.6 s of each pause plays at the normal rate. The time saved (`silenceSkipped`) is summed in the `silence_saved_ms` setting, written at least once a minute, and shown on the Statistics page. Changing the chain drops mpv's buffered audio, so the backend seeks back to the position the user heard. Any seek, load or track change leaves a pause.
 - **View refresh:** `revision` bumps only after the session's writes commit (a writer job queues it to the Qt thread), on pause, stop, finish and book change, not on the 5 s saves. Views bind `library.revision + session.revision`; dynamic pages get it through `Qt.binding`.
 - **mpv backend details:**
   - After a seek, mpv's reported position lags the target by the audio buffer (~180 ms) while paused. The backend reports the seek target until playback has moved past it (per track; at most 1.5 s of playing). Without that, "next chapter" while paused fell back into the previous chapter and could not step forward (found in M6 through MPRIS).
@@ -260,7 +264,7 @@ There's no async runtime. Rust worker threads never touch QObjects.
   - SQLite works out each session's *local* day (`'localtime'`, so the system time zone and daylight saving time apply) and splits a session that crosses local midnight between the two days.
   - The pure `audium_core::stats` does the calendar arithmetic and sums: today, the week from Monday, the calendar month, all time, the current streak (today, or yesterday if nothing has been played yet today), the best streak, and the last N days.
   - Books finished come from `progress.finished_at`.
-- **Export (`audium-storage::portable`):** a versioned JSON document (`format: "audium-export"`, `schema_version: 1`) with every book that has user data, plus collections and settings. Installation-specific settings (`scan_rules_version`) are left out.
+- **Export (`audium-storage::portable`):** a versioned JSON document (`format: "audium-export"`, `schema_version: 1`) with every book that has user data, plus collections and settings. Installation-specific settings (`scan_rules_version`, and `silence_saved_ms`, which is a statistic) are left out. Books carry the user's `rating` and `note` when set (optional fields, so older exports still read); an import fills them only where the library has none.
   - Books are identified by a fingerprint: normalized title, first author, total duration, and the partial hashes of their tracks. Paths are never used.
   - Positions refer to tracks by index plus hash.
 - **Import:**

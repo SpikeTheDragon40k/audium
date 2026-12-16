@@ -121,6 +121,30 @@ pub fn record_session(conn: &Connection, s: &SessionRecord) -> Result<()> {
     Ok(())
 }
 
+/// Setting with the listening time saved by skipping silences, in ms.
+pub const SILENCE_SAVED_KEY: &str = "silence_saved_ms";
+
+/// Adds to the listening time saved by skipping silences.
+pub fn add_silence_saved(conn: &Connection, ms: i64) -> Result<()> {
+    if ms <= 0 {
+        return Ok(());
+    }
+    conn.execute(
+        "INSERT INTO settings (key, value) VALUES (?1, ?2)
+         ON CONFLICT(key) DO UPDATE SET value = CAST(COALESCE(CAST(value AS INTEGER), 0) + ?2 AS TEXT)",
+        params![SILENCE_SAVED_KEY, ms],
+    )?;
+    Ok(())
+}
+
+/// The listening time saved by skipping silences, in ms.
+pub fn silence_saved(conn: &Connection) -> Result<i64> {
+    Ok(setting(conn, SILENCE_SAVED_KEY)?
+        .and_then(|v| v.parse::<i64>().ok())
+        .filter(|v| *v >= 0)
+        .unwrap_or(0))
+}
+
 pub fn setting(conn: &Connection, key: &str) -> Result<Option<String>> {
     Ok(conn
         .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {

@@ -9,6 +9,7 @@
 
 struct mpv_handle;
 struct mpv_event;
+struct mpv_node;
 
 // PlaybackController backed by libmpv, audio only.
 //
@@ -33,6 +34,7 @@ protected:
     void backendSeek(int trackIndex, qint64 offsetMs) override;
     void backendSetRate(double rate) override;
     void backendSetVolume(double volume) override;
+    void backendSetAudioEffects(bool skipSilence, bool voiceBoost) override;
 
 private:
     static void wakeup(void *context);
@@ -47,6 +49,11 @@ private:
     void seekInCurrentFile(qint64 offsetMs);
     void setFlag(const char *name, bool value);
     void setDouble(const char *name, double value);
+    void handleSilenceMetadata(const mpv_node *node);
+    // In file time (seconds), as the filter reports them.
+    void enterSilence(double startSeconds);
+    // `count`: the pause was played to its end, so report the time saved.
+    void leaveSilence(bool count, double endSeconds = 0.0);
 
     mpv_handle *m_mpv = nullptr;
     std::atomic_bool m_wakeupPending = false;
@@ -72,4 +79,17 @@ private:
     int m_seekHoldTrack = -1;
     qint64 m_seekHoldSince = 0;
     qint64 m_pendingSeekMs = 0;
+
+    // Skipping silences: mpv's silencedetect filter reports where pauses
+    // start and end (in file time, without changing the audio), and a pause
+    // is played at a high speed until it ends. Positions stay exact, unlike
+    // with a filter that cuts the audio (mpv's time-pos would follow the
+    // shortened output).
+    // Last values seen of the filter's (sticky) metadata keys: a changed
+    // value is a new event.
+    QByteArray m_lastSilenceStart;
+    QByteArray m_lastSilenceEnd;
+    bool m_inSilence = false; // playing a pause fast
+    int m_silenceTrack = -1;
+    double m_silenceFastFrom = 0.0; // file time (s) the fast part began
 };

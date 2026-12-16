@@ -178,6 +178,33 @@ Kirigami.ScrollablePage {
         onAccepted: page.session.updateBookmark(bookmarkId, bookmarkTitle.text, bookmarkNote.text)
     }
 
+    Kirigami.Dialog {
+        id: noteDialog
+        function edit() {
+            noteText.text = details.note
+            open()
+        }
+        title: i18nc("@title:dialog", "Your Note")
+        standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
+        padding: Kirigami.Units.largeSpacing
+        onOpened: noteText.forceActiveFocus()
+        QQC2.TextArea {
+            id: noteText
+            objectName: "noteEditor"
+            implicitWidth: Kirigami.Units.gridUnit * 24
+            implicitHeight: Kirigami.Units.gridUnit * 10
+            placeholderText: i18nc("@info:placeholder", "What you thought of it, what to remember…")
+            wrapMode: TextEdit.Wrap
+        }
+        onAccepted: page.reportError(page.library.setNote(details.bookId, noteText.text))
+    }
+
+    function reportError(error) {
+        if (error.length > 0) {
+            applicationWindow().showPassiveNotification(error)
+        }
+    }
+
     BookDetails {
         id: details
         databasePath: page.library.databasePath
@@ -277,6 +304,25 @@ Kirigami.ScrollablePage {
                         }
                     }
                 }
+                // Your rating: click a star; click the same star again to clear.
+                RowLayout {
+                    spacing: 0
+                    Repeater {
+                        model: 5
+                        delegate: QQC2.ToolButton {
+                            required property int index
+                            readonly property int stars: index + 1
+                            objectName: "ratingStar"
+                            icon.name: stars <= details.rating ? "rating" : "rating-unrated"
+                            text: i18ncp("@action:button", "Rate %1 star", "Rate %1 stars", stars)
+                            display: QQC2.AbstractButton.IconOnly
+                            onClicked: page.reportError(page.library.setRating(details.bookId, details.rating === stars ? 0 : stars))
+                            QQC2.ToolTip.text: details.rating === stars ? i18nc("@info:tooltip", "Clear rating") : text
+                            QQC2.ToolTip.visible: hovered
+                            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                        }
+                    }
+                }
                 QQC2.Label {
                     Layout.fillWidth: true
                     text: [
@@ -326,6 +372,31 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             visible: details.description.length > 0
             text: details.description
+            wrapMode: Text.Wrap
+            textFormat: Text.PlainText
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Kirigami.Heading {
+                Layout.fillWidth: true
+                level: 3
+                text: i18nc("@title:group", "Your Note")
+                visible: details.note.length > 0
+            }
+            QQC2.Button {
+                objectName: "editNote"
+                icon.name: details.note.length > 0 ? "document-edit" : "note"
+                text: details.note.length > 0 ? i18nc("@action:button", "Edit Note…") : i18nc("@action:button", "Add a Note…")
+                enabled: details.valid
+                onClicked: noteDialog.edit()
+            }
+        }
+        QQC2.Label {
+            objectName: "noteText"
+            Layout.fillWidth: true
+            visible: details.note.length > 0
+            text: details.note
             wrapMode: Text.Wrap
             textFormat: Text.PlainText
         }

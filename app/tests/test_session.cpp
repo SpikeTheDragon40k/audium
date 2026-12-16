@@ -3,6 +3,7 @@
 // The library is the generated fixtures folder (only read); the database and
 // cover cache live in a temporary directory.
 
+#include <QDateTime>
 #include <QSignalSpy>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -290,6 +291,87 @@ private Q_SLOTS:
         QVERIFY2(run.player.position() >= 1700 && run.player.position() <= 2400, qPrintable(QString::number(run.player.position())));
     }
 
+    void sleepAtTheEndOfTwoChapters()
+    {
+        Run run(m_dbPath);
+        run.session.setFadeMs(500);
+        play(run, QStringLiteral("Fixture Book With Chapters"));
+        run.player.seekBook(1000);
+        QTRY_VERIFY(near(run.player.position(), 1000));
+        run.session.sleepAtEndOfChapters(2);
+        QVERIFY(run.session.getSleepEndOfChapter());
+        QCOMPARE(run.session.getSleepChaptersLeft(), 2);
+        QTRY_COMPARE_WITH_TIMEOUT(run.session.getSleepChaptersLeft(), 1, 3000);
+        QCOMPARE(run.player.state(), State::Playing);
+        QTRY_COMPARE_WITH_TIMEOUT(run.player.state(), State::Paused, 4000);
+        // Chapter 2 ends at 4 s.
+        QVERIFY2(run.player.position() >= 3700 && run.player.position() <= 4400, qPrintable(QString::number(run.player.position())));
+        QCOMPARE(run.session.getSleepChaptersLeft(), 0);
+    }
+
+    void autoSleepStartsAtNightAndStaysOffWhenTurnedOff()
+    {
+        Run run(m_dbPath);
+        run.session.setAutoSleepMinutes(5);
+        run.session.setAutoSleepFrom(0);
+        run.session.setAutoSleepTo(0); // the same time: all day, so "now" is always night
+        QSignalSpy started(&run.session, &PlaybackSession::autoSleepStarted);
+        run.session.setAutoSleep(true);
+        play(run, QStringLiteral("Disc Book"));
+        QTRY_COMPARE(started.count(), 1);
+        QCOMPARE(started.first().first().toInt(), 5);
+        QVERIFY(run.session.getSleepActive());
+        QVERIFY(run.session.getSleepRemainingMs() > 4 * 60000 && run.session.getSleepRemainingMs() <= 5 * 60000);
+        // Turned off by the user: pausing and playing again does not restart it.
+        run.session.cancelSleepTimer();
+        run.player.pause();
+        QTRY_COMPARE(run.player.state(), State::Paused);
+        run.player.play();
+        QTRY_COMPARE(run.player.state(), State::Playing);
+        QTest::qWait(200);
+        QCOMPARE(started.count(), 1);
+        QVERIFY(!run.session.getSleepActive());
+        run.session.setAutoSleep(false);
+        run.session.setAutoSleepFrom(22 * 60);
+        run.session.setAutoSleepTo(6 * 60);
+        run.session.setAutoSleepMinutes(30);
+    }
+
+    void resumingAfterABreakSaysWhere()
+    {
+        const qint64 book = m_books.value(QStringLiteral("Fixture Book With Chapters"));
+        {
+            Run run(m_dbPath);
+            play(run, QStringLiteral("Fixture Book With Chapters"));
+            run.player.seekBook(3000);
+            QTRY_VERIFY(near(run.player.position(), 3000));
+            run.player.pause();
+            QTRY_VERIFY(near(savedPosition(book), 3000));
+        }
+        {
+            // Resumed right away: nothing to say.
+            Run run(m_dbPath);
+            QSignalSpy resumed(&run.session, &PlaybackSession::resumed);
+            play(run, QStringLiteral("Fixture Book With Chapters"));
+            QTest::qWait(200);
+            QCOMPARE(resumed.count(), 0);
+            run.player.pause();
+            QTRY_COMPARE(run.player.state(), State::Paused);
+        }
+        const qint64 twoHoursAgo = QDateTime::currentMSecsSinceEpoch() - 2 * 3600 * 1000;
+        QSqlQuery q(QSqlDatabase::database(QStringLiteral("check")));
+        q.prepare(QStringLiteral("UPDATE progress SET updated_at = ? WHERE book_id = ?"));
+        q.addBindValue(twoHoursAgo);
+        q.addBindValue(book);
+        QVERIFY(q.exec());
+        Run run(m_dbPath);
+        QSignalSpy resumed(&run.session, &PlaybackSession::resumed);
+        play(run, QStringLiteral("Fixture Book With Chapters"));
+        QCOMPARE(resumed.count(), 1);
+        QCOMPARE(resumed.first().at(0).toString(), QStringLiteral("Middle"));
+        QCOMPARE(resumed.first().at(1).toLongLong(), twoHoursAgo);
+    }
+
     void otherFilesDetachTheBook()
     {
         const qint64 book = m_books.value(QStringLiteral("Fixture Book With Chapters"));
@@ -390,12 +472,22 @@ private Q_SLOTS:
             run.session.setSkipBackMs(10000);
             run.session.setSkipForwardMs(45000);
             run.session.setTheme(2);
+            QVERIFY(!run.session.getSkipSilence());
+            run.session.setSkipSilence(true);
+            run.session.setVoiceBoost(true);
+            QVERIFY(run.player.skipSilence());
+            QVERIFY(run.player.voiceBoost());
         }
         {
             Run run(m_dbPath);
             QCOMPARE(run.session.getSkipBackMs(), 10000);
             QCOMPARE(run.session.getSkipForwardMs(), 45000);
             QCOMPARE(run.session.getTheme(), 2);
+            QVERIFY(run.session.getSkipSilence());
+            QVERIFY(run.session.getVoiceBoost());
+            QVERIFY(run.player.skipSilence()); // applied to the player on start
+            run.session.setSkipSilence(false);
+            run.session.setVoiceBoost(false);
             run.session.setTheme(7); // unknown: saved, but not loaded again
         }
         Run run(m_dbPath);

@@ -79,6 +79,14 @@ impl SleepTimer {
         matches!(self.mode, Some(Mode::EndOfChapter { .. }))
     }
 
+    /// The book position an "end of chapter" timer stops at.
+    pub fn end_of_chapter_ms(&self) -> Option<i64> {
+        match self.mode {
+            Some(Mode::EndOfChapter { end_ms }) => Some(end_ms),
+            _ => None,
+        }
+    }
+
     pub fn is_fading(&self) -> bool {
         self.is_active() && self.left_ms <= self.fade_ms
     }
@@ -146,6 +154,74 @@ impl SleepTimer {
             None => return false,
         }
         true
+    }
+}
+
+/// The end of the chapter containing `position_ms`: the next chapter's
+/// start, or the end of the book. `None` at or past the end.
+pub fn chapter_end_after(chapter_starts: &[i64], total_ms: i64, position_ms: i64) -> Option<i64> {
+    match chapter_starts
+        .iter()
+        .copied()
+        .filter(|&s| s > position_ms)
+        .min()
+    {
+        Some(s) => Some(s),
+        None if position_ms < total_ms => Some(total_ms),
+        None => None,
+    }
+}
+
+/// The end of the `count`-th chapter from `position_ms` (1: the current
+/// chapter's end). Stops at the end of the book.
+pub fn end_of_chapters(
+    chapter_starts: &[i64],
+    total_ms: i64,
+    position_ms: i64,
+    count: u32,
+) -> Option<i64> {
+    let mut end = chapter_end_after(chapter_starts, total_ms, position_ms)?;
+    for _ in 1..count {
+        match chapter_end_after(chapter_starts, total_ms, end) {
+            Some(next) => end = next,
+            None => break,
+        }
+    }
+    Some(end)
+}
+
+/// How many chapters play until `end_ms`, counting the current one: the
+/// chapter ends in (position, end].
+pub fn chapters_until(chapter_starts: &[i64], total_ms: i64, position_ms: i64, end_ms: i64) -> u32 {
+    let mut count = 0;
+    let mut at = position_ms;
+    while let Some(end) = chapter_end_after(chapter_starts, total_ms, at) {
+        if end > end_ms {
+            break;
+        }
+        count += 1;
+        at = end;
+    }
+    count
+}
+
+/// Minutes since local midnight, 0..1440.
+pub const MINUTES_PER_DAY: i32 = 24 * 60;
+
+/// Whether `minute` (of the day) falls in the window `[from, to)`, which
+/// may wrap past midnight (22:00 to 06:00). `from == to` is the whole day.
+pub fn in_daily_window(minute: i32, from: i32, to: i32) -> bool {
+    let (m, f, t) = (
+        minute.rem_euclid(MINUTES_PER_DAY),
+        from.rem_euclid(MINUTES_PER_DAY),
+        to.rem_euclid(MINUTES_PER_DAY),
+    );
+    if f == t {
+        true
+    } else if f < t {
+        (f..t).contains(&m)
+    } else {
+        m >= f || m < t
     }
 }
 
@@ -218,6 +294,64 @@ mod tests {
         c.tick(0, 155_000, 1.0);
         assert!(c.activity(None, 155_000, 1.0));
         assert!(!c.is_active());
+    }
+
+    #[test]
+    fn chapter_ends_and_counts() {
+        // Chapters at 0, 10 s, 25 s; the book is 40 s long.
+        let starts = [0, 10_000, 25_000];
+        assert_eq!(chapter_end_after(&starts, 40_000, 0), Some(10_000));
+        assert_eq!(chapter_end_after(&starts, 40_000, 10_000), Some(25_000));
+        assert_eq!(chapter_end_after(&starts, 40_000, 30_000), Some(40_000));
+        assert_eq!(chapter_end_after(&starts, 40_000, 40_000), None);
+        assert_eq!(
+            chapter_end_after(&[], 5_000, 1_000),
+            Some(5_000),
+            "no chapters: the book's end"
+        );
+
+        assert_eq!(end_of_chapters(&starts, 40_000, 5_000, 1), Some(10_000));
+        assert_eq!(end_of_chapters(&starts, 40_000, 5_000, 2), Some(25_000));
+        assert_eq!(end_of_chapters(&starts, 40_000, 5_000, 3), Some(40_000));
+        assert_eq!(
+            end_of_chapters(&starts, 40_000, 5_000, 9),
+            Some(40_000),
+            "stops at the end"
+        );
+        assert_eq!(end_of_chapters(&starts, 40_000, 40_000, 2), None);
+
+        assert_eq!(chapters_until(&starts, 40_000, 5_000, 25_000), 2);
+        assert_eq!(chapters_until(&starts, 40_000, 12_000, 25_000), 1);
+        assert_eq!(chapters_until(&starts, 40_000, 12_000, 40_000), 2);
+        assert_eq!(
+            chapters_until(&starts, 40_000, 26_000, 25_000),
+            0,
+            "already past"
+        );
+    }
+
+    #[test]
+    fn daily_windows_wrap_past_midnight() {
+        let (night_from, night_to) = (22 * 60, 6 * 60);
+        assert!(in_daily_window(23 * 60, night_from, night_to));
+        assert!(in_daily_window(0, night_from, night_to));
+        assert!(in_daily_window(5 * 60 + 59, night_from, night_to));
+        assert!(
+            !in_daily_window(6 * 60, night_from, night_to),
+            "the end is excluded"
+        );
+        assert!(!in_daily_window(12 * 60, night_from, night_to));
+        assert!(
+            in_daily_window(22 * 60, night_from, night_to),
+            "the start is included"
+        );
+        // A window within one day.
+        assert!(in_daily_window(13 * 60, 12 * 60, 14 * 60));
+        assert!(!in_daily_window(14 * 60, 12 * 60, 14 * 60));
+        assert!(in_daily_window(13 * 60, 600, 600), "from == to: all day");
+        // Out-of-range input is taken modulo a day.
+        assert!(in_daily_window(MINUTES_PER_DAY + 30, night_from, night_to));
+        assert!(in_daily_window(-30, night_from, night_to));
     }
 
     #[test]

@@ -40,6 +40,8 @@ pub mod qobject {
         /// Oldest first: {date "YYYY-MM-DD", year, month, day, weekday (0 Mon), ms}.
         #[qproperty(QList_QVariant, daily, READ, NOTIFY)]
         #[qproperty(i64, max_daily_ms, cxx_name = "maxDailyMs", READ, NOTIFY)]
+        /// Listening time saved by skipping silences (all time).
+        #[qproperty(i64, silence_saved_ms, cxx_name = "silenceSavedMs", READ, NOTIFY)]
         /// Most listened books: {bookId, title, coverUrl, ms, sessions}.
         #[qproperty(QList_QVariant, books, READ, NOTIFY)]
         type StatsModel = super::StatsModelRust;
@@ -69,6 +71,7 @@ pub struct StatsModelRust {
     finished_week: i32,
     daily: QList<QVariant>,
     max_daily_ms: i64,
+    silence_saved_ms: i64,
     books: QList<QVariant>,
 }
 
@@ -90,6 +93,7 @@ impl Default for StatsModelRust {
             finished_week: 0,
             daily: QList::default(),
             max_daily_ms: 0,
+            silence_saved_ms: 0,
             books: QList::default(),
         }
     }
@@ -114,6 +118,7 @@ struct Loaded {
     today: Date,
     finished: Vec<Date>,
     books: Vec<stats::BookTotal>,
+    silence_saved_ms: i64,
 }
 
 fn load(path: &str) -> audium_storage::Result<Option<Loaded>> {
@@ -126,6 +131,7 @@ fn load(path: &str) -> audium_storage::Result<Option<Loaded>> {
         today,
         finished: stats::finished_dates(db.conn())?,
         books: stats::per_book_totals(db.conn(), 20)?,
+        silence_saved_ms: audium_storage::playback::silence_saved(db.conn())?,
     }))
 }
 
@@ -230,5 +236,11 @@ impl qobject::StatsModel {
         set_ro!(self, daily, daily_changed, daily);
         set_ro!(self, max_daily_ms, max_daily_ms_changed, max_daily);
         set_ro!(self, books, books_changed, books);
+        set_ro!(
+            self,
+            silence_saved_ms,
+            silence_saved_ms_changed,
+            loaded.silence_saved_ms
+        );
     }
 }

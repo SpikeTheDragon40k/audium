@@ -306,6 +306,47 @@ private Q_SLOTS:
         QCOMPARE(details->getTitle(), QStringLiteral("Fixture Book With Chapters"));
         QCOMPARE(details->getChapters().size(), 3);
         QVERIFY(!details->getCoverUrl().isEmpty());
+
+        // Rating: click the fourth star; clicking it again clears the rating.
+        QCOMPARE(details->getRating(), 0);
+        const auto stars = [&] {
+            QList<QQuickItem *> items, found;
+            collectItems(window->contentItem(), items);
+            for (QQuickItem *item : std::as_const(items)) {
+                if (item->objectName() == QLatin1String("ratingStar") && item->isVisible()) {
+                    found.append(item);
+                }
+            }
+            std::ranges::sort(found, {}, [](QQuickItem *i) { return i->mapToScene(QPointF(0, 0)).x(); });
+            return found;
+        };
+        QTRY_COMPARE(stars().size(), 5);
+        // The Settings layer closed above must be gone, not still fading out over the page.
+        QTRY_VERIFY(std::ranges::none_of(window->findChildren<QQuickItem *>(QStringLiteral("settingsPage")),
+                                         [](QQuickItem *p) { return p->isVisible(); }));
+        click(window, stars().at(3));
+        QTRY_COMPARE(details->getRating(), 4);
+        QCOMPARE(sqliteQuery(library.getDatabasePath(), QStringLiteral("SELECT rating FROM book_settings WHERE book_id = %1;").arg(m4bId)),
+                 QStringLiteral("4"));
+        click(window, stars().at(3));
+        QTRY_COMPARE(details->getRating(), 0);
+        click(window, stars().at(1));
+        QTRY_COMPARE(details->getRating(), 2);
+
+        // Note: written in its dialog, shown on the page.
+        QQuickItem *editNote = nullptr;
+        QTRY_VERIFY((editNote = scrollToButtonWithText(window, QStringLiteral("Add a Note…"))));
+        click(window, editNote);
+        QQuickItem *noteEditor = nullptr;
+        QTRY_VERIFY((noteEditor = window->findChild<QQuickItem *>(QStringLiteral("noteEditor"))) && noteEditor->isVisible());
+        noteEditor->setProperty("text", QStringLiteral("Loved the ending.\nListen again in winter."));
+        QQuickItem *save = nullptr;
+        QTRY_VERIFY((save = visibleButtonWithText(window, QStringLiteral("Save"))));
+        click(window, save);
+        QTRY_COMPARE(details->getNote(), QStringLiteral("Loved the ending.\nListen again in winter."));
+        QTRY_VERIFY(scrollToButtonWithText(window, QStringLiteral("Edit Note…")));
+        QTRY_VERIFY(!visibleButtonWithText(window, QStringLiteral("Save"))); // the dialog closed
+
         // The editor and the split page open from the details page.
         QVERIFY(QMetaObject::invokeMethod(detailsPage, "editRequested", Q_ARG(QVariant, m4bId)));
         QTRY_VERIFY(window->findChild<QObject *>(QStringLiteral("editMetadataPage")));
@@ -354,6 +395,15 @@ private Q_SLOTS:
         QCOMPARE(plan.value(QStringLiteral("changes")).toInt(), 0);
         QCOMPARE(library.applyImport(), QString());
         QVERIFY(!library.applyImport().isEmpty()); // the plan is used once
+        // The rating and the note travel in the export: cleared here, the import brings them back.
+        QCOMPARE(library.setRating(m4bId, 0), QString());
+        QCOMPARE(library.setNote(m4bId, QString()), QString());
+        const auto restore = library.previewImport(exportUrl);
+        QCOMPARE(restore.value(QStringLiteral("ratingsSet")).toInt(), 1);
+        QCOMPARE(restore.value(QStringLiteral("notesSet")).toInt(), 1);
+        QCOMPARE(library.applyImport(), QString());
+        QTRY_COMPARE(details->getRating(), 2);
+        QTRY_COMPARE(details->getNote(), QStringLiteral("Loved the ending.\nListen again in winter."));
         QFile bad(exportDir.filePath(QStringLiteral("bad.json")));
         QVERIFY(bad.open(QIODevice::WriteOnly));
         bad.write("{ not an export");
@@ -373,7 +423,7 @@ private Q_SLOTS:
         QTRY_COMPARE(layers->property("depth").toInt(), 2);
         QTRY_VERIFY(!layers->property("busy").toBool());
         QQuickItem *resetButton = nullptr;
-        QTRY_VERIFY((resetButton = visibleButtonWithText(window, QStringLiteral("Reset Statistics…"))));
+        QTRY_VERIFY((resetButton = scrollToButtonWithText(window, QStringLiteral("Reset Statistics…"))));
         click(window, resetButton);
         QQuickItem *confirm = nullptr;
         QTRY_VERIFY((confirm = visibleButtonWithText(window, QStringLiteral("Reset Statistics"))));

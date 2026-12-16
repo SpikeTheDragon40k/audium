@@ -18,6 +18,12 @@ Kirigami.ScrollablePage {
     rightPadding: leftPadding
     title: i18nc("@title", "Settings")
 
+    // Minutes since midnight in the locale's short time format.
+    function timeOfDay(minutes) {
+        const d = new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60)
+        return d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
+    }
+
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
 
@@ -121,10 +127,88 @@ Kirigami.ScrollablePage {
                 color: Kirigami.Theme.disabledTextColor
             }
             QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label", "Audio:")
+                text: i18nc("@option:check", "Skip silences")
+                checked: page.session.skipSilence
+                onToggled: page.session.skipSilence = checked
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: i18n("Long pauses play fast. Positions, chapters and bookmarks stay exact.")
+                color: Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
+            }
+            QQC2.CheckBox {
+                text: i18nc("@option:check", "Voice boost")
+                checked: page.session.voiceBoost
+                onToggled: page.session.voiceBoost = checked
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: i18n("Makes quiet narration louder and evens out the volume.")
+                color: Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
+            }
+            QQC2.CheckBox {
                 Kirigami.FormData.label: i18nc("@label", "Closing the window:")
                 text: i18nc("@option:check", "Keep playing in the system tray")
                 checked: page.session.closeToTray
                 onToggled: page.session.closeToTray = checked
+            }
+        }
+
+        Kirigami.Heading {
+            level: 2
+            text: i18nc("@title:group", "Sleep Timer")
+        }
+        Kirigami.FormLayout {
+            Layout.fillWidth: true
+            QQC2.CheckBox {
+                id: autoSleepBox
+                Kirigami.FormData.label: i18nc("@label", "At night:")
+                text: i18nc("@option:check", "Start a sleep timer by itself")
+                checked: page.session.autoSleep
+                onToggled: page.session.autoSleep = checked
+            }
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18nc("@label:spinbox", "Night starts:")
+                enabled: autoSleepBox.checked
+                from: 0
+                to: 24 * 60 - 30
+                stepSize: 30
+                value: page.session.autoSleepFrom
+                textFromValue: (v, locale) => page.timeOfDay(v)
+                onValueModified: page.session.autoSleepFrom = value
+            }
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18nc("@label:spinbox", "Night ends:")
+                enabled: autoSleepBox.checked
+                from: 0
+                to: 24 * 60 - 30
+                stepSize: 30
+                value: page.session.autoSleepTo
+                textFromValue: (v, locale) => page.timeOfDay(v)
+                onValueModified: page.session.autoSleepTo = value
+            }
+            QQC2.SpinBox {
+                Kirigami.FormData.label: i18nc("@label:spinbox", "Timer:")
+                enabled: autoSleepBox.checked
+                from: 5
+                to: 180
+                stepSize: 5
+                value: page.session.autoSleepMinutes
+                textFromValue: (v, locale) => i18ncp("@item:spinbox", "%1 minute", "%1 minutes", v)
+                valueFromText: (text, locale) => parseInt(text, 10)
+                onValueModified: page.session.autoSleepMinutes = value
+            }
+            QQC2.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: i18n("When you start listening at night, a sleep timer starts. Turn it off and no other starts until morning.")
+                color: Kirigami.Theme.disabledTextColor
+                font: Kirigami.Theme.smallFont
             }
         }
 
@@ -286,6 +370,8 @@ Kirigami.ScrollablePage {
                     [importPreview.plan.overridesUpdated, i18n("Metadata edits to apply")],
                     [importPreview.plan.overridesKept, i18n("Metadata edits kept because yours are newer")],
                     [importPreview.plan.speedsSet, i18n("Book speeds to set")],
+                    [importPreview.plan.ratingsSet, i18n("Ratings to set")],
+                    [importPreview.plan.notesSet, i18n("Notes to add")],
                     [importPreview.plan.collectionsCreated, i18n("Collections to create")],
                     [importPreview.plan.collectionEntriesAdded, i18n("Books to add to collections")],
                     [importPreview.plan.settingsChanged, i18n("Settings to change")]
