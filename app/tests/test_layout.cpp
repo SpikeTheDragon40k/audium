@@ -293,9 +293,7 @@ private Q_SLOTS:
 
     void init()
     {
-        // As in test_bridge: any warning fails, except Kirigami's harmless
-        // "conflicting anchors" on every layer push.
-        QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!.*StackView has detected conflicting anchors).*")));
+        uitest::failOnUnexpectedWarnings();
     }
 
     void cleanupTestCase()

@@ -12,6 +12,27 @@
 
 namespace uitest
 {
+// Any Qt/QML/KF warning fails the current test function (call it from
+// init(): it lasts for one test function). Exceptions, all from Kirigami's
+// own QML, harmless, and not caused by Audium:
+// - "StackView has detected conflicting anchors" on every
+//   pageStack.layers.push(), since Kirigami 6.31 (checked with a minimal
+//   standalone QML file);
+// - "PageRow.qml ... depends on non-bindable properties" followed by
+//   "QQuickRectangle::gradient" lines (each its own message), since
+//   Kirigami 6.33 with Qt 6.12: a binding in PageRow reads a Rectangle's
+//   gradient.
+// And one from the environment: Sonnet (spell checking in text fields) says
+// "No speller backends available" where no dictionary is installed.
+inline void failOnUnexpectedWarnings()
+{
+    QTest::failOnWarning(QRegularExpression(QStringLiteral(
+        "^(?!.*StackView has detected conflicting anchors"
+        "|.*/org/kde/kirigami/.*depends on non-bindable properties"
+        "|\\s*QQuickRectangle::gradient\\s*$"
+        "|Sonnet: No speller backends available).*")));
+}
+
 // All visual descendants (view delegates are visual, not QObject, children).
 inline void collectItems(QQuickItem *item, QList<QQuickItem *> &out)
 {

@@ -39,12 +39,7 @@ private Q_SLOTS:
 
     void init()
     {
-        // Any Qt/QML/KF warning is a failure. This only lasts for one test
-        // function, so it must be set before each of them.
-        // One exception: Kirigami 6.31 warns about "conflicting anchors" on
-        // every pageStack.layers.push(), even of a plain page (checked with a
-        // minimal standalone QML file); it is harmless.
-        QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!.*StackView has detected conflicting anchors).*")));
+        uitest::failOnUnexpectedWarnings();
     }
 
     void echoRoundTripsThroughRust()
