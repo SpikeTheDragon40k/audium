@@ -4,7 +4,7 @@
 # Usage: scripts/release.sh <version>      e.g. scripts/release.sh 0.1.0
 #
 # Needs: a clean checkout of `main` with the tag v<version> on HEAD, the
-# version in CMakeLists.txt, packaging/linux/PKGBUILD, packaging/aur/PKGBUILD
+# version in Cargo.toml, CMakeLists.txt, packaging/linux/PKGBUILD, packaging/aur/PKGBUILD
 # and packaging/rpm/audium.spec, makepkg, Docker (scripts/build-packages.sh),
 # flatpak-builder (scripts/build-flatpak-bundle.sh), and gh (logged in) for
 # publishing. Output goes to dist/<version>/; the AUR files, with this
@@ -23,6 +23,7 @@ fail() { echo "release: $*" >&2; exit 1; }
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse "$tag^{commit}" 2>/dev/null)" ]] \
     || fail "tag $tag is not on HEAD (git tag -a $tag -m 'Audium $version')"
 grep -q "project(audium VERSION $version " CMakeLists.txt || fail "CMakeLists.txt is not at version $version"
+grep -q "^version = \"$version\"$" Cargo.toml || fail "Cargo.toml is not at version $version (the About page shows it)"
 grep -q "^pkgver=$version$" packaging/linux/PKGBUILD || fail "PKGBUILD is not at version $version"
 grep -q "^pkgver=$version$" packaging/aur/PKGBUILD || fail "packaging/aur/PKGBUILD is not at version $version"
 grep -q "^Version: *$version$" packaging/rpm/audium.spec || fail "packaging/rpm/audium.spec is not at version $version"
