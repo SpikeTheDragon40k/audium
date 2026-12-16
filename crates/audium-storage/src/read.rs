@@ -36,6 +36,8 @@ pub enum BookFilter {
     NotStarted,
     InProgress,
     FinishedAny,
+    /// Books the user gave a star rating (keeps the query's sort).
+    Rated,
 }
 
 pub const RECENT_LIMIT: usize = 30;
@@ -63,6 +65,8 @@ pub struct BookSummary {
     pub position_ms: i64,
     pub finished: bool,
     pub last_played_at: Option<i64>,
+    /// The user's star rating, 1 to 5.
+    pub rating: Option<u8>,
 }
 
 fn contributors_sql(role: &str) -> String {
@@ -88,6 +92,8 @@ pub enum Sort {
     Author,
     RecentlyPlayed,
     RecentlyAdded,
+    /// Highest rated first; unrated books last, by title.
+    Rating,
 }
 
 /// Which books a list covers.
@@ -169,6 +175,10 @@ pub fn query_list(conn: &Connection, q: &BookQuery<'_>) -> Result<Vec<BookSummar
             conditions.push(FINISHED_SQL.into());
             None
         }
+        BookFilter::Rated => {
+            conditions.push("bs.rating IS NOT NULL".into());
+            None
+        }
     };
     let mut scope_order = None;
     let mut join = "";
@@ -212,6 +222,7 @@ pub fn query_list(conn: &Connection, q: &BookQuery<'_>) -> Result<Vec<BookSummar
         }
         Sort::RecentlyPlayed => "p.updated_at DESC NULLS LAST, b.title_sort, b.id",
         Sort::RecentlyAdded => "b.added_at DESC, b.id DESC",
+        Sort::Rating => "bs.rating DESC NULLS LAST, b.title_sort, b.id",
     };
     let order = filter_order.or(scope_order).unwrap_or(sort_order);
     let where_sql = if conditions.is_empty() {
@@ -293,11 +304,12 @@ fn query_books(
                 b.available, b.confidence,
                 (SELECT count(*) FROM tracks WHERE book_id = b.id),
                 CASE WHEN rq.dismissed_at IS NULL THEN rq.reasons END, b.added_at,
-                COALESCE(p.book_position_ms, 0), COALESCE({FINISHED_SQL}, 0), p.updated_at
+                COALESCE(p.book_position_ms, 0), COALESCE({FINISHED_SQL}, 0), p.updated_at, bs.rating
          FROM books b
          LEFT JOIN series s ON s.id = b.series_id
          LEFT JOIN review_queue rq ON rq.book_id = b.id
          LEFT JOIN progress p ON p.book_id = b.id
+         LEFT JOIN book_settings bs ON bs.book_id = b.id
          {join_sql}
          {where_sql}
          ORDER BY {order_sql}
@@ -324,6 +336,10 @@ fn query_books(
             position_ms: r.get(13)?,
             finished: r.get(14)?,
             last_played_at: r.get(15)?,
+            rating: r
+                .get::<_, Option<i64>>(16)?
+                .and_then(|v| u8::try_from(v).ok())
+                .filter(|v| (1..=5).contains(v)),
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)

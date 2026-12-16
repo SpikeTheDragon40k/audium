@@ -1,6 +1,7 @@
 // Integration tests for the playback state machine with the real libmpv
 // backend. Audio goes to mpv's null output (real-time, silent).
 
+#include <QElapsedTimer>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -253,6 +254,92 @@ private Q_SLOTS:
         player->setRate(3.0);
         player->play();
         QTRY_VERIFY_WITH_TIMEOUT(player->position() > 1500, 2000);
+    }
+
+    void skipSilencePlaysPausesFastAndKeepsPositionsExact()
+    {
+        // 14 s: 2 s tone, 4 s pause, 2 s tone, 4 s pause, 2 s tone.
+        QSignalSpy ended(player.get(), &PlaybackController::endOfBook);
+        QSignalSpy rates(player.get(), &PlaybackController::rateChanged);
+        QSignalSpy skipped(player.get(), &PlaybackController::silenceSkipped);
+        player->setSkipSilence(true);
+        QVERIFY(player->skipSilence());
+        loadAndWait({track(".silence/pauses.mp3")});
+        QElapsedTimer wall;
+        wall.start();
+        player->play();
+        // Mid-pause, the position runs ahead of the wall clock...
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 5000, 6000);
+        QVERIFY2(wall.elapsed() < 4500, qPrintable(QString::number(wall.elapsed())));
+        QTRY_COMPARE_WITH_TIMEOUT(ended.count(), 1, 14000);
+        const qint64 took = wall.elapsed();
+        // ...and the book still ends at its real length: the audio is not
+        // cut, so saved positions, chapters and bookmarks stay right.
+        QVERIFY2(near(player->position(), player->duration()),
+                 qPrintable(QStringLiteral("%1 of %2").arg(player->position()).arg(player->duration())));
+        QVERIFY2(player->duration() > 13900, qPrintable(QString::number(player->duration())));
+        QVERIFY2(took < 11000, qPrintable(QString::number(took)));
+        // The user's rate never showed the pause speed.
+        QCOMPARE(rates.count(), 0);
+        QCOMPARE(player->rate(), 1.0);
+        QCOMPARE(skipped.count(), 2);
+        qint64 saved = 0;
+        for (const auto &args : std::as_const(skipped)) {
+            saved += args.at(0).toLongLong();
+        }
+        // Each 4 s pause: 0.6 s at normal speed, the rest 4x faster, so
+        // about 2.5 s saved per pause; the estimate is close to what the
+        // wall clock shows.
+        QVERIFY2(saved > 4000 && saved < 6500, qPrintable(QString::number(saved)));
+        QVERIFY2(std::abs((14000 - took) - saved) < 1500, qPrintable(QStringLiteral("took %1, saved %2").arg(took).arg(saved)));
+    }
+
+    void skipSilenceFollowsTheRateAndCanBeTurnedOff()
+    {
+        player->setSkipSilence(true);
+        loadAndWait({track(".silence/pauses.mp3")});
+        player->setRate(2.0);
+        player->play();
+        // Into the first pause (2 s of content at 2x).
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 3000, 4000);
+        player->setRate(1.5);
+        QCOMPARE(player->rate(), 1.5);
+        // Turning it off mid-pause goes back to the user's rate, without
+        // jumping ahead.
+        const qint64 before = player->position();
+        player->setSkipSilence(false);
+        QTest::qWait(200);
+        QVERIFY2(player->position() < before + 800, qPrintable(QStringLiteral("%1 -> %2").arg(before).arg(player->position())));
+        const qint64 from = player->position();
+        QElapsedTimer wall;
+        wall.start();
+        QTest::qWait(1000);
+        const double speed = double(player->position() - from) / double(wall.elapsed());
+        QVERIFY2(speed > 1.2 && speed < 1.8, qPrintable(QString::number(speed)));
+        QCOMPARE(player->rate(), 1.5);
+        QCOMPARE(player->state(), State::Playing);
+    }
+
+    void voiceBoostKeepsPlaybackAtTheRate()
+    {
+        loadAndWait({track(M4b)});
+        player->setVoiceBoost(true);
+        QVERIFY(player->voiceBoost());
+        player->play();
+        QTRY_COMPARE(player->state(), State::Playing);
+        QElapsedTimer wall;
+        wall.start();
+        const qint64 from = player->position();
+        QTest::qWait(1500);
+        const double speed = double(player->position() - from) / double(wall.elapsed());
+        QVERIFY2(speed > 0.8 && speed < 1.2, qPrintable(QString::number(speed)));
+        // Both at once, and off again, while playing.
+        player->setSkipSilence(true);
+        player->setVoiceBoost(false);
+        player->setSkipSilence(false);
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > from + 2500, 3000);
+        QCOMPARE(player->state(), State::Playing);
+        QVERIFY(player->errorString().isEmpty());
     }
 
     void volumeIsAppliedAndClamped()

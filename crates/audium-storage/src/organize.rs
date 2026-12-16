@@ -156,6 +156,53 @@ pub fn bookmarks(conn: &Connection, book: BookId) -> Result<Vec<Bookmark>> {
 }
 
 // ---------------------------------------------------------------------------
+// Rating and personal note
+
+/// Longest personal note kept, in characters.
+pub const NOTE_MAX_CHARS: usize = 20_000;
+
+/// Sets the book's star rating, 1 to 5; `None` (or anything else) clears it.
+pub fn set_rating(conn: &Connection, book: BookId, rating: Option<u8>) -> Result<()> {
+    let rating = rating.filter(|r| (1..=5).contains(r));
+    conn.execute(
+        "INSERT INTO book_settings (book_id, rating) VALUES (?1, ?2)
+         ON CONFLICT(book_id) DO UPDATE SET rating = excluded.rating",
+        params![book.0, rating],
+    )?;
+    Ok(())
+}
+
+/// Sets the book's personal note; empty text clears it.
+pub fn set_note(conn: &Connection, book: BookId, note: &str) -> Result<()> {
+    let note = audium_core::text::clean_multiline(note, NOTE_MAX_CHARS);
+    conn.execute(
+        "INSERT INTO book_settings (book_id, note) VALUES (?1, ?2)
+         ON CONFLICT(book_id) DO UPDATE SET note = excluded.note",
+        params![book.0, note],
+    )?;
+    Ok(())
+}
+
+/// The book's rating and personal note.
+pub fn rating_and_note(conn: &Connection, book: BookId) -> Result<(Option<u8>, Option<String>)> {
+    Ok(conn
+        .query_row(
+            "SELECT rating, note FROM book_settings WHERE book_id = ?1",
+            [book.0],
+            |r| {
+                Ok((
+                    r.get::<_, Option<i64>>(0)?
+                        .and_then(|v| u8::try_from(v).ok())
+                        .filter(|v| (1..=5).contains(v)),
+                    r.get::<_, Option<String>>(1)?,
+                ))
+            },
+        )
+        .optional()?
+        .unwrap_or((None, None)))
+}
+
+// ---------------------------------------------------------------------------
 // Metadata overrides
 
 /// Fields that can be overridden. Lists (authors, narrators) are stored one
@@ -268,6 +315,14 @@ pub fn merge_books(db: &mut Database, target: BookId, others: &[BookId], now: i6
         )?;
         tx.execute(
             "UPDATE progress SET book_id = ?1 WHERE book_id = ?2 AND NOT EXISTS (SELECT 1 FROM progress WHERE book_id = ?1)",
+            params![target.0, other.0],
+        )?;
+        // The target's own rating and note win; the merged book's fill gaps.
+        tx.execute(
+            "UPDATE book_settings SET
+                rating = COALESCE(rating, (SELECT rating FROM book_settings WHERE book_id = ?2)),
+                note = COALESCE(note, (SELECT note FROM book_settings WHERE book_id = ?2))
+             WHERE book_id = ?1",
             params![target.0, other.0],
         )?;
         tx.execute(

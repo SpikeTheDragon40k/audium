@@ -90,6 +90,16 @@ Kirigami.ScrollablePage {
             }
         }
 
+        // Not a tile: the six tiles fill whole rows.
+        QQC2.Label {
+            objectName: "silenceSaved"
+            Layout.fillWidth: true
+            visible: stats.totalMs > 0 && stats.silenceSavedMs >= 60000
+            wrapMode: Text.Wrap
+            text: i18nc("@info %1 a duration", "Skipping silences saved you %1.", TimeFormat.duration(stats.silenceSavedMs, i18nc))
+            color: Kirigami.Theme.disabledTextColor
+        }
+
         Kirigami.Heading {
             Layout.fillWidth: true
             visible: stats.totalMs > 0

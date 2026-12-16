@@ -124,7 +124,10 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 - **Formats:** m4b, m4a, mp3, aac, ogg, oga, opus, flac, wav, wma, mka. Books made of many files play as one, without gaps.
 - **Metadata:** read from `metadata.json`, `desc.txt`, `reader.txt` and `cover.*`/`folder.*` next to the files, then from the files' tags, then from folder and file names. Your edits are stored in Audium, never written into the files.
 - **Listening:** resume anywhere, speed from 0.5× to 3× without chipmunk voices (remembered per book), configurable skip back and forward, chapters, and bookmarks with notes.
-- **Sleep timer:** after a number of minutes or at the end of the chapter, with a gentle fade-out. Moving the mouse or pressing a key over Audium during the fade gives you more time.
+- **Sleep timer:** after a number of minutes or at the end of the chapter (or of the next 2 or 3), with a gentle fade-out. Moving the mouse or pressing a key over Audium during the fade gives you more time. It can also start by itself at night (**Settings → Sleep Timer**).
+- **Skip silences and voice boost:** pauses play fast so you get through books sooner (Statistics shows the time saved), and quiet speech is brought up to the level of loud speech (**Now Playing** or **Settings → Playback**).
+- **Your ratings and notes:** give a book 1 to 5 stars and write a note about it on its page; sort or filter the library by rating.
+- **Where was I:** when you come back to a book after a while, Audium tells you the chapter and when you last listened, with a button to go back 30 seconds.
 - **Statistics:** time listened today, this week, this month and in total, your listening streak, books finished, a 30-day chart and your most listened books.
 - **Desktop integration:** media keys, Plasma's media controls and lock screen, a tray icon (closing the window keeps playing in the tray; this can be turned off), and notifications when you finish a book or the sleep timer stops playback.
 - **Appearance:** follows your Plasma colours, light or dark, or uses the Dracula or Nord theme (**Settings → Appearance**).
@@ -153,6 +156,7 @@ Audium rescans your folders each time it starts, so new books appear by themselv
 - **Linux only for now.** Packages for Arch (also on the AUR), Fedora, openSUSE, Debian and Ubuntu, and a Flatpak file for other distributions; Audium is not on Flathub yet. Windows is on hold.
 - **Chapters** are read from MP3 (ID3 `CHAP`) and MP4/M4B files. Other formats, and files without chapter data, get one chapter per file.
 - **Extending the sleep timer by moving the mouse** works only over Audium's window: Wayland does not let applications see the pointer elsewhere. The media keys and the tray's Play/Pause extend it too.
+- **Skipping silences** works on pauses of 0.6 s or more that are quieter than −40 dB, so a book with background music or noise under its pauses saves little. A pause heard again right after seeking back may play at normal speed.
 - **The bookshelf view** scrolls less smoothly than the grid and list in very large libraries with many small shelves.
 - **English and Italian** (Audium follows the system language; see [Translating](#translating) to add one). The library scan's status messages and some error messages stay in English even then.
 

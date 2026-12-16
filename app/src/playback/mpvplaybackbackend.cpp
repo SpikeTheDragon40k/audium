@@ -7,6 +7,7 @@
 
 #include <mpv/client.h>
 
+#include <algorithm>
 #include <clocale>
 #include <cmath>
 
@@ -27,7 +28,39 @@ enum ObservedProperty : quint64 {
     PropEofReached,
     PropSpeed,
     PropChapterList,
+    PropSilence,
 };
+
+// Pauses shorter than this play normally: speech keeps its rhythm.
+constexpr const char *SilenceMinDuration = "0.6";
+// Quieter than this counts as silence (room tone of a recording is lower).
+constexpr const char *SilenceThreshold = "-40dB";
+// scaletempo2 mutes audio above its max-speed (default 4).
+constexpr double MaxFilterSpeed = 8.0;
+
+// The speed for pauses: well above the highest user rate, so a speed above
+// MaxRate is always a pause (see PropSpeed).
+double silenceRate(double rate)
+{
+    return std::min(MaxFilterSpeed, std::max(4.0, rate * 3.0));
+}
+
+QByteArray audioFilters(bool skipSilence, bool voiceBoost)
+{
+    QByteArray af;
+    if (skipSilence) {
+        // Labelled, so its metadata is the property af-metadata/silence.
+        af += QByteArray("@silence:lavfi=[silencedetect=n=") + SilenceThreshold + ":d=" + SilenceMinDuration + "],";
+    }
+    if (voiceBoost) {
+        // speechnorm: fast, gentle normalization made for speech, without
+        // the look-ahead delay of dynaudnorm/loudnorm. After silencedetect,
+        // so amplified room tone is not mistaken for speech.
+        af += "@voice:lavfi=[speechnorm=e=6:r=0.0001:l=1],";
+    }
+    af += "scaletempo2=max-speed=" + QByteArray::number(MaxFilterSpeed, 'f', 0);
+    return af;
+}
 
 QString mpvError(int code)
 {
@@ -110,7 +143,7 @@ MpvPlaybackBackend::MpvPlaybackBackend(const QMap<QByteArray, QByteArray> &extra
         {"vo", "null"},
         {"vid", "no"},
         {"audio-display", "no"},
-        {"af", "scaletempo2"},
+        {"af", audioFilters(false, false)},
         {"keep-open", "yes"},
         {"gapless-audio", "weak"},
         {"prefetch-playlist", "yes"},
@@ -136,6 +169,7 @@ MpvPlaybackBackend::MpvPlaybackBackend(const QMap<QByteArray, QByteArray> &extra
     mpv_observe_property(m_mpv, PropEofReached, "eof-reached", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, PropSpeed, "speed", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, PropChapterList, "chapter-list", MPV_FORMAT_NODE);
+    mpv_observe_property(m_mpv, PropSilence, "af-metadata/silence", MPV_FORMAT_NODE);
     mpv_set_wakeup_callback(m_mpv, &MpvPlaybackBackend::wakeup, this);
 
     const int rc = mpv_initialize(m_mpv);
@@ -222,7 +256,9 @@ void MpvPlaybackBackend::handlePropertyChange(const mpv_event &event)
 
     switch (event.reply_userdata) {
     case PropTimePos:
-        if (hasData && m_fileLoaded && m_pendingSeekTrack < 0) {
+        // At the end of the book the position stays at its end: mpv can
+        // still report the time of audio that was buffered before it.
+        if (hasData && m_fileLoaded && m_pendingSeekTrack < 0 && !m_atEndOfBook) {
             const qint64 ms = secondsToMs(*static_cast<double *>(prop->data));
             if (m_seekHoldMs >= 0 && m_seekHoldTrack != m_playlistPos) {
                 m_seekHoldMs = -1; // playback moved to another track
@@ -253,6 +289,7 @@ void MpvPlaybackBackend::handlePropertyChange(const mpv_event &event)
         break;
     case PropPlaylistPos:
         if (hasData) {
+            leaveSilence(false);
             m_playlistPos = int(*static_cast<int64_t *>(prop->data));
             // This notification can arrive after the new file was loaded and
             // a seek into it applied: then the seek's position stands.
@@ -273,9 +310,13 @@ void MpvPlaybackBackend::handlePropertyChange(const mpv_event &event)
         }
         break;
     case PropSpeed:
-        if (hasData) {
+        // Speeds above MaxRate are our own, for pauses (silenceRate).
+        if (hasData && *static_cast<double *>(prop->data) <= MaxRate + 1e-9) {
             reportRate(*static_cast<double *>(prop->data));
         }
+        break;
+    case PropSilence:
+        handleSilenceMetadata(hasData && prop->format == MPV_FORMAT_NODE ? static_cast<mpv_node *>(prop->data) : nullptr);
         break;
     case PropChapterList:
         if (hasData && m_fileLoaded) {
@@ -404,6 +445,7 @@ void MpvPlaybackBackend::backendLoad(const QList<TrackSource> &tracks, int start
         }
     }
 
+    leaveSilence(false);
     m_wantPlaying = false;
     m_atEndOfBook = false;
     m_anyTrackLoaded = false;
@@ -449,6 +491,7 @@ void MpvPlaybackBackend::backendPause()
 
 void MpvPlaybackBackend::backendStop()
 {
+    leaveSilence(false);
     m_wantPlaying = false;
     m_atEndOfBook = false;
     m_pendingSeekTrack = -1;
@@ -469,6 +512,7 @@ void MpvPlaybackBackend::backendSeek(int trackIndex, qint64 offsetMs)
         return;
     }
     m_atEndOfBook = false;
+    leaveSilence(false);
     if (trackIndex == m_playlistPos && m_fileLoaded) {
         seekInCurrentFile(offsetMs);
         return;
@@ -481,7 +525,95 @@ void MpvPlaybackBackend::backendSeek(int trackIndex, qint64 offsetMs)
 
 void MpvPlaybackBackend::backendSetRate(double rate)
 {
-    setDouble("speed", rate);
+    setDouble("speed", m_inSilence ? silenceRate(rate) : rate);
+}
+
+void MpvPlaybackBackend::backendSetAudioEffects(bool skipSilence, bool voiceBoost)
+{
+    leaveSilence(false);
+    if (!m_mpv) {
+        return;
+    }
+    const QByteArray af = audioFilters(skipSilence, voiceBoost);
+    const int rc = mpv_set_property_string(m_mpv, "af", af.constData());
+    if (rc < 0) {
+        qCWarning(lcMpv) << "audio filters" << af << "rejected:" << mpvError(rc);
+        return;
+    }
+    // A new filter chain drops the audio that was already filtered, so
+    // playback would jump ahead by that much: go back to what was heard.
+    if (m_fileLoaded && m_pendingSeekTrack < 0) {
+        seekInCurrentFile(m_seekHoldMs >= 0 ? m_seekHoldMs : trackPosition());
+    }
+}
+
+void MpvPlaybackBackend::handleSilenceMetadata(const mpv_node *node)
+{
+    if (!node || node->format != MPV_FORMAT_NODE_MAP || !node->u.list) {
+        // The filter is gone (turned off) or was recreated: whatever it
+        // reports next is new.
+        m_lastSilenceStart.clear();
+        m_lastSilenceEnd.clear();
+        leaveSilence(false);
+        return;
+    }
+    QByteArray start;
+    QByteArray end;
+    for (int i = 0; i < node->u.list->num; ++i) {
+        const mpv_node &value = node->u.list->values[i];
+        if (value.format != MPV_FORMAT_STRING) {
+            continue;
+        }
+        if (qstrcmp(node->u.list->keys[i], "lavfi.silence_start") == 0) {
+            start = value.u.string;
+        } else if (qstrcmp(node->u.list->keys[i], "lavfi.silence_end") == 0) {
+            end = value.u.string;
+        }
+    }
+    // The keys keep their last values, so only a changed value is an event.
+    // A pause heard again after seeking back reports the same values and
+    // simply plays at the normal rate.
+    const bool started = !start.isEmpty() && start != m_lastSilenceStart;
+    const bool ended = !end.isEmpty() && end != m_lastSilenceEnd;
+    m_lastSilenceStart = start;
+    m_lastSilenceEnd = end;
+    if (ended) {
+        leaveSilence(true, end.toDouble());
+    }
+    // A start reported together with an end (a short burst between pauses)
+    // is the newer event when it lies after the end.
+    if (started && (!ended || start.toDouble() > end.toDouble())) {
+        enterSilence(start.toDouble());
+    }
+}
+
+void MpvPlaybackBackend::enterSilence(double startSeconds)
+{
+    if (m_inSilence || !skipSilence() || m_paused || !m_fileLoaded || m_seekHoldMs >= 0) {
+        return;
+    }
+    m_inSilence = true;
+    m_silenceTrack = m_playlistPos;
+    // The filter reports a pause once it has lasted the minimum duration,
+    // which is when the fast part starts. (File time: the playback position
+    // lags the filter by the audio buffer.)
+    m_silenceFastFrom = startSeconds + QByteArray(SilenceMinDuration).toDouble();
+    setDouble("speed", silenceRate(rate()));
+}
+
+void MpvPlaybackBackend::leaveSilence(bool count, double endSeconds)
+{
+    if (!m_inSilence) {
+        return;
+    }
+    m_inSilence = false;
+    setDouble("speed", rate());
+    const double contentMs = (endSeconds - m_silenceFastFrom) * 1000.0;
+    if (count && m_silenceTrack == m_playlistPos && std::isfinite(contentMs) && contentMs > 0 && rate() > 0) {
+        // Wall time at the normal rate minus wall time at the pause rate.
+        const double saved = contentMs / rate() - contentMs / silenceRate(rate());
+        reportSilenceSkipped(qint64(std::llround(saved)));
+    }
 }
 
 void MpvPlaybackBackend::backendSetVolume(double volume)
@@ -493,6 +625,7 @@ void MpvPlaybackBackend::backendSetVolume(double volume)
 
 void MpvPlaybackBackend::seekInCurrentFile(qint64 offsetMs)
 {
+    leaveSilence(false);
     const QByteArray seconds = QByteArray::number(double(offsetMs) / 1000.0, 'f', 3);
     if (command({"seek", seconds.constData(), "absolute+exact"})) {
         m_seekHoldMs = offsetMs;

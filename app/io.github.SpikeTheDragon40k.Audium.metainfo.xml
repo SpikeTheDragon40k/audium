@@ -75,6 +75,20 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="1.3.0" date="2026-12-16">
+      <description>
+        <p>Skip silences, ratings and notes, and a smarter sleep timer.</p>
+        <ul>
+          <li>New: skip silences, so long pauses play fast; Statistics shows the time saved</li>
+          <li>New: voice boost, for quiet or uneven narration</li>
+          <li>New: rate books with 1 to 5 stars, write a note about them, and sort or filter the library by rating</li>
+          <li>New: sleep timer at the end of 2 or 3 chapters, and an optional timer that starts by itself at night</li>
+          <li>New: when you return to a book, Audium tells you the chapter and when you last listened</li>
+          <li>Fixed: the About page showed version 1.1.2 in the 1.2.0 release</li>
+          <li>Updated libraries (SQLite 3.55, lofty 0.26)</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-12">
       <description>
         <p>Italian translation, a Books filter and a log file.</p>

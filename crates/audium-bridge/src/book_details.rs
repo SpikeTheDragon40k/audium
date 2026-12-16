@@ -65,6 +65,10 @@ pub mod qobject {
         #[qproperty(QList_QVariant, collections, READ, NOTIFY)]
         /// 0 when the book is in no series.
         #[qproperty(i64, series_id, cxx_name = "seriesId", READ, NOTIFY)]
+        /// The user's star rating, 1 to 5 (0: not rated).
+        #[qproperty(i32, rating, READ, NOTIFY)]
+        /// The user's personal note.
+        #[qproperty(QString, note, READ, NOTIFY)]
         /// Current metadata overrides as {field: value}.
         #[qproperty(QMap_QString_QVariant, overrides, READ, NOTIFY)]
         type BookDetails = super::BookDetailsRust;
@@ -106,6 +110,8 @@ pub struct BookDetailsRust {
     narrator_links: QList<QVariant>,
     collections: QList<QVariant>,
     series_id: i64,
+    rating: i32,
+    note: QString,
     overrides: QMap<QMapPair_QString_QVariant>,
 }
 
@@ -134,6 +140,7 @@ type Loaded = (
     Vec<ChapterRow>,
     read::BookLinks,
     std::collections::HashMap<String, String>,
+    Option<String>,
 );
 
 fn load(path: &str, id: i64) -> Result<Option<Loaded>, audium_storage::StorageError> {
@@ -151,6 +158,7 @@ fn load(path: &str, id: i64) -> Result<Option<Loaded>, audium_storage::StorageEr
         read::chapters(db.conn(), id)?,
         read::book_links(db.conn(), id)?,
         audium_storage::organize::overrides(db.conn(), id)?,
+        audium_storage::organize::rating_and_note(db.conn(), id)?.1,
     )))
 }
 
@@ -160,7 +168,7 @@ impl qobject::BookDetails {
             tracing::error!(error = %e, "cannot load book");
             None
         });
-        let Some((d, tracks, chapters, links, overrides)) = loaded else {
+        let Some((d, tracks, chapters, links, overrides, note)) = loaded else {
             set_ro!(self, valid, valid_changed, false);
             return;
         };
@@ -292,6 +300,13 @@ impl qobject::BookDetails {
             series_id_changed,
             links.series.as_ref().map_or(0, |s| s.0)
         );
+        set_ro!(
+            self,
+            rating,
+            rating_changed,
+            i32::from(s.rating.unwrap_or(0))
+        );
+        set_ro!(self, note, note_changed, qs_opt(note.as_deref()));
         set_ro!(self, overrides, overrides_changed, override_map);
         set_ro!(self, valid, valid_changed, true);
     }

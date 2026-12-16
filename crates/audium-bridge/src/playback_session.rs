@@ -12,13 +12,13 @@ use std::pin::Pin;
 use audium_core::listening::SessionTracker;
 use audium_core::position::resume_point;
 use audium_core::progress::{Position, ProgressTracker};
-use audium_core::sleep::{DEFAULT_FADE_MS, SleepTimer};
+use audium_core::sleep::{self, DEFAULT_FADE_MS, SleepTimer};
 use audium_core::{BookId, TrackId};
 use audium_storage::organize;
 use audium_storage::playback::{self, SessionRecord};
 use audium_storage::{ReadOnly, Writer, now_ms, read};
 use cxx_qt::{CxxQtType, Threading};
-use cxx_qt_lib::{QString, QUrl};
+use cxx_qt_lib::{QString, QTime, QUrl};
 
 use crate::convert::{file_url, playback_path_bytes, qs};
 
@@ -79,6 +79,21 @@ pub mod qobject {
         /// Colour theme: 0 follows the desktop, 1 Dracula, 2 Nord (applied
         /// by the C++ Theme object).
         #[qproperty(i32, theme)]
+        /// Play pauses fast (the C++ wiring applies it to the player).
+        #[qproperty(bool, skip_silence, cxx_name = "skipSilence")]
+        /// Even out the loudness of speech.
+        #[qproperty(bool, voice_boost, cxx_name = "voiceBoost")]
+        /// Start a sleep timer by itself when playback starts at night.
+        #[qproperty(bool, auto_sleep, cxx_name = "autoSleep")]
+        /// The night, in minutes since local midnight: from (included) to
+        /// (excluded), may wrap past midnight; equal means all day.
+        #[qproperty(i32, auto_sleep_from, cxx_name = "autoSleepFrom")]
+        #[qproperty(i32, auto_sleep_to, cxx_name = "autoSleepTo")]
+        /// Length of the automatic sleep timer.
+        #[qproperty(i32, auto_sleep_minutes, cxx_name = "autoSleepMinutes")]
+        /// For "end of chapter" timers: chapters left to play, counting the
+        /// current one (0 otherwise).
+        #[qproperty(i32, sleep_chapters_left, cxx_name = "sleepChaptersLeft", READ, NOTIFY)]
         type PlaybackSession = super::PlaybackSessionRust;
 
         /// Loads a library book (resuming where it was left) and plays it.
@@ -121,6 +136,11 @@ pub mod qobject {
         #[cxx_name = "startSleepTimer"]
         fn start_sleep_timer(self: Pin<&mut PlaybackSession>, duration_ms: i64);
 
+        /// Sleep at the end of the `count`-th chapter from here (1: this one).
+        #[qinvokable]
+        #[cxx_name = "sleepAtEndOfChapters"]
+        fn sleep_at_end_of_chapters(self: Pin<&mut PlaybackSession>, count: i32);
+
         #[qinvokable]
         #[cxx_name = "sleepAtEndOfChapter"]
         fn sleep_at_end_of_chapter(self: Pin<&mut PlaybackSession>);
@@ -154,6 +174,16 @@ pub mod qobject {
         fn sleep_timer_expired(self: Pin<&mut PlaybackSession>);
 
         /// Output volume multiplier for the sleep fade (1.0 = none).
+        /// The night-time sleep timer started by itself.
+        #[qsignal]
+        #[cxx_name = "autoSleepStarted"]
+        fn auto_sleep_started(self: Pin<&mut PlaybackSession>, minutes: i32);
+
+        /// A book resumed where it was left a while ago: the chapter there,
+        /// and when it was last played (ms since the epoch).
+        #[qsignal]
+        fn resumed(self: Pin<&mut PlaybackSession>, chapter: QString, last_played_at: i64);
+
         #[qsignal]
         #[cxx_name = "fadeRequested"]
         fn fade_requested(self: Pin<&mut PlaybackSession>, factor: f64);
@@ -190,6 +220,9 @@ pub mod qobject {
         fn on_rate(self: Pin<&mut PlaybackSession>, rate: f64);
         #[cxx_name = "onEndOfBook"]
         fn on_end_of_book(self: Pin<&mut PlaybackSession>);
+        /// A pause was played fast; `saved_ms` of listening time saved.
+        #[cxx_name = "onSilenceSkipped"]
+        fn on_silence_skipped(self: Pin<&mut PlaybackSession>, saved_ms: i64);
         /// Something else was loaded into the player: stop tracking the book.
         fn detach(self: Pin<&mut PlaybackSession>);
         /// Saves everything and waits for the writes (application quit).
@@ -205,6 +238,20 @@ const KEY_SKIP_BACK: &str = "skip_back_ms";
 const KEY_SKIP_FORWARD: &str = "skip_forward_ms";
 const KEY_CLOSE_TO_TRAY: &str = "close_to_tray";
 const KEY_THEME: &str = "theme";
+const KEY_SKIP_SILENCE: &str = "skip_silence";
+const KEY_VOICE_BOOST: &str = "voice_boost";
+const KEY_AUTO_SLEEP: &str = "auto_sleep";
+const KEY_AUTO_SLEEP_FROM: &str = "auto_sleep_from";
+const KEY_AUTO_SLEEP_TO: &str = "auto_sleep_to";
+const KEY_AUTO_SLEEP_MINUTES: &str = "auto_sleep_minutes";
+const DEFAULT_AUTO_SLEEP_FROM: i32 = 22 * 60;
+const DEFAULT_AUTO_SLEEP_TO: i32 = 6 * 60;
+const DEFAULT_AUTO_SLEEP_MINUTES: i32 = 30;
+const AUTO_SLEEP_MINUTES: std::ops::RangeInclusive<i32> = 5..=180;
+/// Resuming a book left longer ago than this says where it continues.
+const RESUME_NOTE_AFTER_MS: i64 = 30 * 60_000;
+/// Time saved by skipping silences is written at the latest after this much.
+const SILENCE_SAVE_EVERY_MS: i64 = 60_000;
 /// Themes are 0 (system), 1 (Dracula) and 2 (Nord).
 const THEMES: std::ops::RangeInclusive<i32> = 0..=2;
 
@@ -244,6 +291,13 @@ pub struct PlaybackSessionRust {
     book_authors: QString,
     close_to_tray: bool,
     theme: i32,
+    skip_silence: bool,
+    voice_boost: bool,
+    auto_sleep: bool,
+    auto_sleep_from: i32,
+    auto_sleep_to: i32,
+    auto_sleep_minutes: i32,
+    sleep_chapters_left: i32,
 
     writer: Option<Writer>,
     current: Option<Current>,
@@ -255,6 +309,13 @@ pub struct PlaybackSessionRust {
     position: Option<Position>,
     last_position_at: i64,
     fade_factor: f64,
+    /// Time saved by skipping silences, not written yet.
+    silence_pending_ms: i64,
+    /// The running sleep timer was started by the night-time setting.
+    sleep_is_auto: bool,
+    /// The user turned off a night-time timer: no new one until the night
+    /// is over.
+    auto_sleep_declined: bool,
 }
 
 impl Default for PlaybackSessionRust {
@@ -275,6 +336,13 @@ impl Default for PlaybackSessionRust {
             book_authors: QString::default(),
             close_to_tray: true,
             theme: 0,
+            skip_silence: false,
+            voice_boost: false,
+            auto_sleep: false,
+            auto_sleep_from: DEFAULT_AUTO_SLEEP_FROM,
+            auto_sleep_to: DEFAULT_AUTO_SLEEP_TO,
+            auto_sleep_minutes: DEFAULT_AUTO_SLEEP_MINUTES,
+            sleep_chapters_left: 0,
             writer: None,
             current: None,
             progress: ProgressTracker::new(),
@@ -285,6 +353,9 @@ impl Default for PlaybackSessionRust {
             position: None,
             last_position_at: 0,
             fade_factor: 1.0,
+            silence_pending_ms: 0,
+            sleep_is_auto: false,
+            auto_sleep_declined: false,
         }
     }
 }
@@ -308,6 +379,28 @@ impl cxx_qt::Initialize for qobject::PlaybackSession {
             .release();
         this.as_mut()
             .on_theme_changed(|s| s.save_setting(KEY_THEME, s.theme))
+            .release();
+        this.as_mut()
+            .on_skip_silence_changed(|s| {
+                s.save_setting(KEY_SKIP_SILENCE, i32::from(s.skip_silence))
+            })
+            .release();
+        this.as_mut()
+            .on_voice_boost_changed(|s| s.save_setting(KEY_VOICE_BOOST, i32::from(s.voice_boost)))
+            .release();
+        this.as_mut()
+            .on_auto_sleep_changed(|s| s.save_setting(KEY_AUTO_SLEEP, i32::from(s.auto_sleep)))
+            .release();
+        this.as_mut()
+            .on_auto_sleep_from_changed(|s| s.save_setting(KEY_AUTO_SLEEP_FROM, s.auto_sleep_from))
+            .release();
+        this.as_mut()
+            .on_auto_sleep_to_changed(|s| s.save_setting(KEY_AUTO_SLEEP_TO, s.auto_sleep_to))
+            .release();
+        this.as_mut()
+            .on_auto_sleep_minutes_changed(|s| {
+                s.save_setting(KEY_AUTO_SLEEP_MINUTES, s.auto_sleep_minutes)
+            })
             .release();
     }
 }
@@ -403,6 +496,34 @@ impl qobject::PlaybackSession {
             .unwrap_or(0);
         self.as_mut().set_close_to_tray(close_to_tray);
         self.as_mut().set_theme(theme);
+        let read_int = |key: &str, range: std::ops::RangeInclusive<i32>, default: i32| {
+            playback::setting(db.conn(), key)
+                .ok()
+                .flatten()
+                .and_then(|v| v.parse::<i32>().ok())
+                .filter(|v| range.contains(v))
+                .unwrap_or(default)
+        };
+        let flag = |key: &str| read_int(key, 0..=1, 0) == 1;
+        let (skip, boost, auto) = (
+            flag(KEY_SKIP_SILENCE),
+            flag(KEY_VOICE_BOOST),
+            flag(KEY_AUTO_SLEEP),
+        );
+        let day = 0..=sleep::MINUTES_PER_DAY - 1;
+        let from = read_int(KEY_AUTO_SLEEP_FROM, day.clone(), DEFAULT_AUTO_SLEEP_FROM);
+        let to = read_int(KEY_AUTO_SLEEP_TO, day, DEFAULT_AUTO_SLEEP_TO);
+        let minutes = read_int(
+            KEY_AUTO_SLEEP_MINUTES,
+            AUTO_SLEEP_MINUTES,
+            DEFAULT_AUTO_SLEEP_MINUTES,
+        );
+        self.as_mut().set_skip_silence(skip);
+        self.as_mut().set_voice_boost(boost);
+        self.as_mut().set_auto_sleep(auto);
+        self.as_mut().set_auto_sleep_from(from);
+        self.as_mut().set_auto_sleep_to(to);
+        self.as_mut().set_auto_sleep_minutes(minutes);
     }
 
     fn save_setting(&self, key: &'static str, value: i32) {
@@ -446,6 +567,12 @@ impl qobject::PlaybackSession {
         };
         let (tracks, chapters, progress, speed, summary) = loaded;
         let was_finished = progress.is_some_and(|p| p.finished);
+        // Resuming where it was left long ago: say where that is.
+        let resume_note = progress
+            .filter(|p| {
+                at.is_none() && !p.finished && now_ms() - p.updated_at >= RESUME_NOTE_AFTER_MS
+            })
+            .map(|p| p.updated_at);
         if tracks.is_empty() {
             return false;
         }
@@ -518,6 +645,20 @@ impl qobject::PlaybackSession {
             file_url(summary.cover_path.as_deref())
         );
         self.as_mut().load_requested();
+        if let Some(last_played_at) = resume_note {
+            let chapter = self
+                .current
+                .as_ref()
+                .and_then(|c| {
+                    c.chapters
+                        .iter()
+                        .rev()
+                        .find(|(_, start)| *start <= book_ms)
+                        .map(|(title, _)| title.clone())
+                })
+                .unwrap_or_default();
+            self.as_mut().resumed(qs(&chapter), last_played_at);
+        }
         true
     }
 
@@ -574,9 +715,11 @@ impl qobject::PlaybackSession {
         if playing {
             let pos = self.position.map_or(0, |p| p.book_ms);
             self.as_mut().rust_mut().listening.start(now, pos);
+            self.as_mut().maybe_start_auto_sleep();
         } else {
             self.as_mut().save_now(now);
             self.as_mut().finish_session(now);
+            self.as_mut().flush_silence_saved();
             self.as_mut().notify_after_writes();
         }
     }
@@ -689,12 +832,61 @@ impl qobject::PlaybackSession {
         self.as_mut().book_finished(title);
     }
 
+    fn on_silence_skipped(mut self: Pin<&mut Self>, saved_ms: i64) {
+        if saved_ms <= 0 {
+            return;
+        }
+        let pending = self.silence_pending_ms.saturating_add(saved_ms);
+        self.as_mut().rust_mut().silence_pending_ms = pending;
+        if pending >= SILENCE_SAVE_EVERY_MS {
+            self.as_mut().flush_silence_saved();
+        }
+    }
+
+    fn flush_silence_saved(mut self: Pin<&mut Self>) {
+        let ms = std::mem::take(&mut self.as_mut().rust_mut().silence_pending_ms);
+        if ms <= 0 {
+            return;
+        }
+        if let Some(w) = &self.writer {
+            w.submit(move |db| {
+                if let Err(e) = playback::add_silence_saved(db.conn(), ms) {
+                    tracing::error!(error = %e, "cannot save the time saved by skipping silences");
+                }
+            });
+        }
+    }
+
+    /// Starts the night-time sleep timer when it applies now.
+    fn maybe_start_auto_sleep(mut self: Pin<&mut Self>) {
+        if !self.auto_sleep || self.current.is_none() {
+            return;
+        }
+        let now = QTime::current_time();
+        let minute = now.hour() * 60 + now.minute();
+        if !sleep::in_daily_window(minute, self.auto_sleep_from, self.auto_sleep_to) {
+            // The night is over: a timer turned off last night no longer counts.
+            self.as_mut().rust_mut().auto_sleep_declined = false;
+            return;
+        }
+        if self.auto_sleep_declined || self.sleep.is_active() {
+            return;
+        }
+        let minutes = self
+            .auto_sleep_minutes
+            .clamp(*AUTO_SLEEP_MINUTES.start(), *AUTO_SLEEP_MINUTES.end());
+        self.as_mut().start_sleep_timer(i64::from(minutes) * 60_000);
+        self.as_mut().rust_mut().sleep_is_auto = true;
+        self.as_mut().auto_sleep_started(minutes);
+    }
+
     fn detach(mut self: Pin<&mut Self>) {
         self.as_mut().leave_book();
     }
 
     fn shutdown(mut self: Pin<&mut Self>) {
         self.as_mut().leave_book();
+        self.as_mut().flush_silence_saved();
         if let Some(w) = &self.writer {
             w.flush();
         }
@@ -705,7 +897,8 @@ impl qobject::PlaybackSession {
         let now = now_ms();
         self.as_mut().save_now(now);
         self.as_mut().finish_session(now);
-        self.as_mut().cancel_sleep_timer();
+        self.as_mut().flush_silence_saved();
+        self.as_mut().stop_sleep_timer();
         self.as_mut().rust_mut().current = None;
         self.as_mut().rust_mut().position = None;
         self.as_mut().rust_mut().playing = false;
@@ -839,15 +1032,24 @@ impl qobject::PlaybackSession {
         let mut timer = SleepTimer::new(fade);
         timer.start_minutes(duration_ms);
         self.as_mut().rust_mut().sleep = timer;
+        self.as_mut().rust_mut().sleep_is_auto = false;
         self.as_mut().apply_fade(1.0);
         self.publish_sleep();
     }
 
-    fn sleep_at_end_of_chapter(mut self: Pin<&mut Self>) {
+    fn sleep_at_end_of_chapter(self: Pin<&mut Self>) {
+        self.sleep_at_end_of_chapters(1);
+    }
+
+    fn sleep_at_end_of_chapters(mut self: Pin<&mut Self>, count: i32) {
         let Some(pos) = self.position else {
             return;
         };
-        let Some(end) = self.chapter_end_after(pos.book_ms) else {
+        let Some((starts, total)) = self.chapter_starts() else {
+            return;
+        };
+        let count = u32::try_from(count.max(1)).unwrap_or(1);
+        let Some(end) = sleep::end_of_chapters(&starts, total, pos.book_ms, count) else {
             return;
         };
         let fade = i64::from(self.fade_ms);
@@ -855,12 +1057,22 @@ impl qobject::PlaybackSession {
         let mut timer = SleepTimer::new(fade);
         timer.start_end_of_chapter(end, pos.book_ms, rate);
         self.as_mut().rust_mut().sleep = timer;
+        self.as_mut().rust_mut().sleep_is_auto = false;
         self.as_mut().apply_fade(1.0);
         self.publish_sleep();
     }
 
+    /// The user turned the timer off.
     fn cancel_sleep_timer(mut self: Pin<&mut Self>) {
+        if self.sleep_is_auto && self.sleep.is_active() {
+            self.as_mut().rust_mut().auto_sleep_declined = true;
+        }
+        self.stop_sleep_timer();
+    }
+
+    fn stop_sleep_timer(mut self: Pin<&mut Self>) {
         self.as_mut().rust_mut().sleep.cancel();
+        self.as_mut().rust_mut().sleep_is_auto = false;
         self.as_mut().apply_fade(1.0);
         self.publish_sleep();
     }
@@ -883,19 +1095,15 @@ impl qobject::PlaybackSession {
     /// The end of the chapter that contains `book_ms` (the next chapter's
     /// start, or the end of the book).
     fn chapter_end_after(&self, book_ms: i64) -> Option<i64> {
+        let (starts, total) = self.chapter_starts()?;
+        sleep::chapter_end_after(&starts, total, book_ms)
+    }
+
+    /// The current book's chapter starts and its length.
+    fn chapter_starts(&self) -> Option<(Vec<i64>, i64)> {
         let c = self.current.as_ref()?;
         let total: i64 = c.tracks.iter().map(|t| t.duration_ms.max(0)).sum();
-        let next = c
-            .chapters
-            .iter()
-            .map(|(_, s)| *s)
-            .filter(|&s| s > book_ms)
-            .min();
-        match next {
-            Some(s) => Some(s),
-            None if book_ms < total => Some(total),
-            None => None,
-        }
+        Some((c.chapters.iter().map(|(_, s)| *s).collect(), total))
     }
 
     fn apply_fade(mut self: Pin<&mut Self>, factor: f64) {
@@ -911,6 +1119,22 @@ impl qobject::PlaybackSession {
         let fading = self.sleep.is_fading();
         // Rounded up to whole seconds so the display does not flicker.
         let remaining = (self.sleep.remaining_ms() + 999) / 1000 * 1000;
+        let chapters_left = match (
+            self.sleep.end_of_chapter_ms(),
+            self.position,
+            self.chapter_starts(),
+        ) {
+            (Some(end), Some(pos), Some((starts, total))) => {
+                i32::try_from(sleep::chapters_until(&starts, total, pos.book_ms, end)).unwrap_or(0)
+            }
+            _ => 0,
+        };
+        set_ro!(
+            self,
+            sleep_chapters_left,
+            sleep_chapters_left_changed,
+            chapters_left
+        );
         set_ro!(self, sleep_active, sleep_active_changed, active);
         set_ro!(
             self,

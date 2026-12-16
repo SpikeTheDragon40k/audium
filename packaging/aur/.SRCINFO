@@ -1,6 +1,6 @@
 pkgbase = audium-audiobooks
 	pkgdesc = Offline audiobook player for KDE Plasma
-	pkgver = 1.2.0
+	pkgver = 1.3.0
 	pkgrel = 1
 	url = https://github.com/SpikeTheDragon40k/audium
 	arch = x86_64
@@ -28,7 +28,7 @@ pkgbase = audium-audiobooks
 	depends = hicolor-icon-theme
 	conflicts = audium
 	options = !lto
-	source = audium-1.2.0.tar.gz::https://github.com/SpikeTheDragon40k/audium/releases/download/v1.2.0/audium-1.2.0.tar.gz
+	source = audium-1.3.0.tar.gz::https://github.com/SpikeTheDragon40k/audium/releases/download/v1.3.0/audium-1.3.0.tar.gz
 	sha256sums = SKIP
 
 pkgname = audium-audiobooks

@@ -37,11 +37,11 @@ pub mod qobject {
         #[qproperty(i32, revision)]
         /// 0 all books, 1 needs review, 2 continue listening, 3 recently
         /// added, 4 finished; keeping `sort`: 5 not started, 6 in progress,
-        /// 7 finished.
+        /// 7 finished, 8 rated.
         #[qproperty(i32, filter)]
         /// Free-text search (words prefix-match title, author, narrator, series).
         #[qproperty(QString, search)]
-        /// 0 title, 1 author, 2 recently played, 3 recently added.
+        /// 0 title, 1 author, 2 recently played, 3 recently added, 4 rating.
         #[qproperty(i32, sort)]
         /// 0 library, 1 author, 2 narrator, 3 series, 4 collection, 5 no series;
         /// `scopeId` names the author, narrator, series or collection.
@@ -113,6 +113,7 @@ const ROLES: &[&str] = &[
     "positionMs",
     "progress",
     "finished",
+    "rating",
 ];
 
 impl cxx_qt::Initialize for qobject::BookListModel {
@@ -151,6 +152,7 @@ impl qobject::BookListModel {
             5 => BookFilter::NotStarted,
             6 => BookFilter::InProgress,
             7 => BookFilter::FinishedAny,
+            8 => BookFilter::Rated,
             _ => BookFilter::All,
         };
         let result = if path.is_empty() {
@@ -161,6 +163,7 @@ impl qobject::BookListModel {
                 1 => Sort::Author,
                 2 => Sort::RecentlyPlayed,
                 3 => Sort::RecentlyAdded,
+                4 => Sort::Rating,
                 _ => Sort::Title,
             };
             let id = self.scope_id;
@@ -237,6 +240,8 @@ impl qobject::BookListModel {
                 0.0
             }),
             14 => QVariant::from(&b.finished),
+            // 0: not rated.
+            15 => QVariant::from(&i32::from(b.rating.unwrap_or(0))),
             _ => QVariant::default(),
         }
     }

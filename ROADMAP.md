@@ -10,7 +10,8 @@ All builds run locally; GitHub hosts only the code and the Releases (see ARCHITE
 
 - **Done:** environment check and design docs; M0, M1 and M2 on Linux (2026-10-29); M3 on Linux (2026-10-30, reviewed); **M4 on Linux** (2026-10-30, reviewed); **M5 on Linux** (2026-10-30, reviewed); **M6 on Linux** (2026-10-30, reviewed); **M7, release on Linux** (2026-10-30, reviewed: the maintainer installed the package and it works).
 - **On hold:** Milestone 8 (Windows), at the maintainer's request.
-- **Next:** publish `audium-audiobooks` on the AUR; try each package once on a real desktop. Flathub is on hold (see the end of this file). Released: 1.0.0, 1.1.0, 1.1.1.
+- **Latest work:** skip silences, voice boost, ratings and notes, smarter sleep timer (see the end of this file; not yet listened to by ear).
+- **Next:** publish `audium-audiobooks` on the AUR; try each package once on a real desktop. Flathub is on hold (see the end of this file). Released: 1.0.0, 1.1.0, 1.1.1, 1.1.2, 1.2.0; 1.3.0 prepared, not yet tagged.
 - **Remote:** public GitHub repo `SpikeTheDragon40k/audium`, used for code and Releases only (no GitHub Actions).
 
 ## Resume here (updated 2026-10-30)
@@ -592,3 +593,39 @@ The review fixes above. Version set in CMake, Cargo, both PKGBUILDs, the spec, `
 Open:
 - **Rust messages** (scan status, some errors) are not translatable. When the first translation arrives: either format them in QML from codes, or mark them for xgettext's Rust support and look them up with `dgettext` (FFI, needs an `unsafe` justification).
 - **Italian translation** (`po/it/audium.po`, all strings). The packages now build-depend on gettext, and the RPM spec collects the translations with `%find_lang`.
+
+### Dependency review (2026-12-16)
+- **Version fix:** the 1.2.0 release bumped CMake and the packages but not the Cargo workspace, so the About text (from `audium_core::VERSION`, i.e. Cargo) still said 1.1.2 and `test_bridge`'s version check would fail. Cargo is now 1.2.0, and `scripts/release.sh` refuses to release when `Cargo.toml` does not match.
+- **Crates:** `cargo update` within semver (serde_json 1.0.154 → 1.0.157, serde 1.0.229 → 1.0.230, which had been yanked, id3, blake3, cxx 1.0.206, tracing, …); rusqlite 0.41 → 0.44 (bundled SQLite 3.54.1 → 3.55.0); lofty 0.25 → 0.26. Neither needed code changes. Flatpak `cargo-sources.json` regenerated.
+- **RustSec (`cargo audit`):** the old lock file had 3 advisories against serde_json 1.0.154 (RUSTSEC-2026-0649, -0650, -0659). None applies to Audium: they need the `raw_value` feature, `RawValue` or bool-keyed maps, and Audium uses none of them. Now clean, apart from `paste` being unmaintained (a build-time proc-macro pulled in by lofty; no fix upstream).
+- **Kept back:** walkdir 3, a full rewrite released 2026-12-07 with a different `Metadata` type. Its point is TOCTOU hardening, which a read-only scanner does not need. Revisit once it has had a few point releases. cxx-qt 0.10.0 is still the newest release (the vendored CMake matches it).
+- **Tested:** `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` (132 tests) on the four Rust crates without Qt. **Not tested:** `audium_bridge`, the CMake build and `ctest`, because the review container had no Qt 6, KF6 or mpv. Run `scripts/check.sh` locally before the next release.
+- **Toolchain:** pinned at 1.99.1 (`rust-version` 1.98); stable is 1.100.1. No reason to move yet.
+
+### Features: skip silences, voice boost, ratings, notes, smarter sleep timer (2026-12-16)
+Requested by the maintainer (ideas 2, 7 and 10 of a feature list). Schema version 4.
+- **Skip silences** (Now Playing → Audio, and Settings → Playback): pauses of 0.6 s or more below −40 dB play at 4–8× (3 × the book's speed, at least 4×), positions stay exact. Design and why `silenceremove` was rejected: ARCHITECTURE §12. The time saved is kept in the `silence_saved_ms` setting, shown on the Statistics page (from one minute), reset by Reset Statistics, and not exported (it is a statistic of this installation).
+- **Voice boost:** ffmpeg's `speechnorm` in the same chain.
+- **Rating (1–5 stars) and a personal note** per book, on the details page (`book_settings.rating`/`note`, migration 0004). Library: sort by rating, filter "Rated". Export/import carry both; an import only fills a rating or note the library does not have. Merging books keeps the target's and fills its gaps from the merged ones.
+- **Tags: not done.** Collections already work as tags (a book can be in many, shown as chips, created inline). Add real tags only if the maintainer still wants them after trying collections.
+- **Sleep timer:** "End of 2 Chapters" / "End of 3 Chapters" next to "End of Chapter"; the button shows the chapters left. **At night** (Settings → Sleep Timer, off by default): starting a library book inside the night window (default 22:00–06:00) starts a timer (default 30 min) and shows a notification with "Turn Off"; once turned off, it stays off until playback starts outside the window.
+- **"Where was I":** resuming a book last played 30 min ago or more shows "Continuing in “chapter”, last listened 3 hours ago" with a "Back 30 s" action.
+- **Italian:** all new strings translated (`po/it/audium.po`, 286/286).
+
+Tested (`scripts/check.sh` in an Arch container, Qt 6.12.1, Kirigami 6.33, mpv 0.42, ffmpeg 9.1: fmt, clippy, cargo test, build, all 7 ctest suites pass):
+- `test_playback`, real mpv: a generated file with two 4 s pauses (`fixtures/.silence/pauses.mp3`, in a hidden folder so scans skip it) plays in under 11 s instead of 14, ends at its real duration, reports the time saved within 1.5 s of the measured saving, never changes `rate`; skipping follows the speed; turning it off mid-pause does not jump; voice boost keeps the speed. The three tests passed 8 runs in a row.
+- `test_session`: end of 2 chapters pauses at 4 s and counts down; the night timer starts (window set to all day) and stays off after "Turn Off"; the resume note fires only for progress older than 30 min, with the right chapter; skip silence and voice boost settings persist and reach the player.
+- `test_bridge`: clicks the stars (set, clear, set), writes a note through its dialog; export → clear → import restores both.
+- Storage: rating/note validation, sort, filter, merge, export/import, time-saved totals and reset.
+
+Not tested:
+- **By ear.** Whether skipped pauses sound natural, and whether `speechnorm` helps on real narration, has not been listened to. Possible artefacts: a very short speed-up at the start of speech (the end of a pause is reported with a little delay), and pumping on noisy recordings with voice boost.
+- A pause heard again right after seeking back may play at normal speed.
+- The night timer at real night time (the test uses an all-day window) and the notifications' actions (shown by Main.qml; the signals are tested, the buttons are not clicked).
+
+Also fixed on the way:
+- At the end of a book, a late `time-pos` from mpv could move the reported position back from the end (seen as a flaky end position, 13.7 s of 14 s); the backend now ignores it once the end is reached.
+- `test_bridge` scrolls the Settings page to reach "Reset Statistics…" (the page got longer) and waits for a closing Settings layer to be gone before clicking under it.
+
+### 1.3.0 (prepared 2026-12-16, not yet tagged)
+The features above plus the dependency review. Version set in Cargo (and `Cargo.lock`), CMake, both PKGBUILDs, `.SRCINFO`, the RPM spec (with changelog) and AppStream (with release notes). The GitHub release text is now `docs/releases/<version>.md` when it exists (`scripts/release.sh` falls back to the old one-liner). To release, once the PR is merged, on an up-to-date `main`: `git tag -a v1.3.0 -m 'Audium 1.3.0'`, then `scripts/release.sh 1.3.0` (it asks before pushing the tag and publishing). Then push `dist/1.3.0/aur/` to the AUR.

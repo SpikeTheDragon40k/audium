@@ -49,6 +49,11 @@ class PlaybackController : public QObject
     Q_PROPERTY(double minRate READ minRate CONSTANT)
     Q_PROPERTY(double maxRate READ maxRate CONSTANT)
     Q_PROPERTY(int maxVolume READ maxVolume CONSTANT)
+    // Audio effects. Neither changes positions or durations.
+    // Plays pauses longer than a moment fast instead of at the chosen rate.
+    Q_PROPERTY(bool skipSilence READ skipSilence WRITE setSkipSilence NOTIFY audioEffectsChanged)
+    // Evens out the loudness of speech (quiet narrators get louder).
+    Q_PROPERTY(bool voiceBoost READ voiceBoost WRITE setVoiceBoost NOTIFY audioEffectsChanged)
 
 public:
     enum class State {
@@ -96,6 +101,8 @@ public:
     // Output multiplier on top of the user's volume (sleep-timer fade).
     // Does not change `volume`.
     void setVolumeFactor(double factor);
+    void setSkipSilence(bool enabled);
+    void setVoiceBoost(bool enabled);
 
     State state() const { return m_state; }
     bool hasMedia() const { return !m_tracks.isEmpty(); }
@@ -110,6 +117,8 @@ public:
     int chapterIndex() const { return m_chapterIndex; }
     QString chapterTitle() const;
     double rate() const { return m_rate; }
+    bool skipSilence() const { return m_skipSilence; }
+    bool voiceBoost() const { return m_voiceBoost; }
     int volume() const { return m_volume; }
     QString errorString() const { return m_errorString; }
     static double minRate() { return MinRate; }
@@ -132,6 +141,10 @@ Q_SIGNALS:
     void rateChanged();
     void volumeChanged();
     void errorStringChanged();
+    void audioEffectsChanged();
+    // A pause was played fast while skipping silences; `savedMs` is the
+    // listening time this saved at the current rate.
+    void silenceSkipped(qint64 savedMs);
     // The last track played to its end.
     void endOfBook();
     // A seek (from anywhere: UI, chapter navigation, media controls). Not
@@ -150,6 +163,7 @@ protected:
     virtual void backendSetRate(double rate) = 0;
     // Effective output volume, 0..MaxVolume (user volume x fade factor).
     virtual void backendSetVolume(double volume) = 0;
+    virtual void backendSetAudioEffects(bool skipSilence, bool voiceBoost) = 0;
 
     // Called by the backend.
     void reportState(State state);
@@ -162,6 +176,7 @@ protected:
     void reportError(const QString &message);
     void reportTrackFailed(int trackIndex, const QString &message);
     void reportEndOfBook();
+    void reportSilenceSkipped(qint64 savedMs);
 
 private:
     void rebuildChapters();
@@ -179,6 +194,8 @@ private:
     double m_rate = 1.0;
     int m_volume = MaxVolume;
     double m_volumeFactor = 1.0;
+    bool m_skipSilence = false;
+    bool m_voiceBoost = false;
     QString m_errorString;
 };
 

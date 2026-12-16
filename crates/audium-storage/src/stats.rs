@@ -9,10 +9,15 @@ use rusqlite::Connection;
 use crate::Result;
 
 /// Deletes every listening session, so the time listened, streaks, chart
-/// and per-book totals start again from zero. Progress, bookmarks and
-/// finished books are kept (books finished come from `progress`). Returns
-/// how many sessions were removed.
+/// and per-book totals start again from zero, and the time saved by
+/// skipping silences. Progress, bookmarks and finished books are kept
+/// (books finished come from `progress`). Returns how many sessions were
+/// removed.
 pub fn clear_listening(conn: &Connection) -> Result<usize> {
+    conn.execute(
+        "DELETE FROM settings WHERE key = ?1",
+        [crate::playback::SILENCE_SAVED_KEY],
+    )?;
     Ok(conn.execute("DELETE FROM sessions", [])?)
 }
 

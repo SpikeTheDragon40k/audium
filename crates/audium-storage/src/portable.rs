@@ -1,6 +1,6 @@
 //! JSON export and import of everything the user added: progress, finished
 //! state, bookmarks, listening sessions, metadata overrides, per-book speed,
-//! collections and settings.
+//! ratings and notes, collections and settings.
 //!
 //! Books are identified by a fingerprint (normalized title and author, total
 //! duration, partial hashes of the tracks), never by path, so an export can be
@@ -22,7 +22,9 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// Files bigger than this are refused.
 pub const MAX_IMPORT_BYTES: usize = 200 * 1024 * 1024;
 /// Settings that describe this installation, never imported.
-const LOCAL_SETTINGS: &[&str] = &["scan_rules_version"];
+/// The time saved by skipping silences is a statistic of this installation:
+/// adding another computer's total would count it twice on a re-import.
+const LOCAL_SETTINGS: &[&str] = &["scan_rules_version", playback::SILENCE_SAVED_KEY];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ExportDoc {
@@ -74,6 +76,11 @@ pub struct ExportBook {
     pub bookmarks: Vec<ExportBookmark>,
     #[serde(default)]
     pub sessions: Vec<ExportSession>,
+    /// Star rating, 1 to 5 (added in Audium 1.3; older files have none).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rating: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -277,6 +284,7 @@ pub fn export(conn: &Connection, app_version: &str, now: i64) -> Result<ExportDo
             })?
             .collect::<rusqlite::Result<_>>()?;
         let speed = playback::book_speed(conn, b.id)?;
+        let (rating, note) = organize::rating_and_note(conn, b.id)?;
         let in_collection: bool = conn.query_row(
             "SELECT EXISTS (SELECT 1 FROM collection_books WHERE book_id = ?1)",
             [b.id.0],
@@ -287,6 +295,8 @@ pub fn export(conn: &Connection, app_version: &str, now: i64) -> Result<ExportDo
             && bookmarks.is_empty()
             && sessions.is_empty()
             && speed.is_none()
+            && rating.is_none()
+            && note.is_none()
             && !in_collection
         {
             continue;
@@ -306,6 +316,8 @@ pub fn export(conn: &Connection, app_version: &str, now: i64) -> Result<ExportDo
             overrides,
             bookmarks,
             sessions,
+            rating,
+            note,
         });
     }
 
@@ -446,6 +458,10 @@ pub struct ImportSummary {
     /// The library's edit is newer and is kept.
     pub overrides_kept: usize,
     pub speeds_set: usize,
+    /// Ratings and notes for books that had none here (the library's own
+    /// are kept).
+    pub ratings_set: usize,
+    pub notes_set: usize,
     pub collections_created: usize,
     pub collection_entries_added: usize,
     pub settings_changed: usize,
@@ -458,6 +474,8 @@ impl ImportSummary {
             + self.sessions_added
             + self.overrides_updated
             + self.speeds_set
+            + self.ratings_set
+            + self.notes_set
             + self.collections_created
             + self.collection_entries_added
             + self.settings_changed
@@ -496,6 +514,14 @@ enum Write {
     Speed {
         book: BookId,
         speed: f64,
+    },
+    Rating {
+        book: BookId,
+        rating: u8,
+    },
+    Note {
+        book: BookId,
+        note: String,
     },
     Collection {
         name: String,
@@ -616,6 +642,29 @@ pub fn plan_import(conn: &Connection, doc: &ExportDoc) -> Result<ImportPlan> {
             summary.speeds_set += 1;
             writes.push(Write::Speed { book: lb.id, speed });
         }
+
+        let (rating, note) = organize::rating_and_note(conn, lb.id)?;
+        if let Some(r) = eb.rating.filter(|r| (1..=5).contains(r))
+            && rating.is_none()
+        {
+            summary.ratings_set += 1;
+            writes.push(Write::Rating {
+                book: lb.id,
+                rating: r,
+            });
+        }
+        if let Some(n) = eb
+            .note
+            .as_deref()
+            .and_then(|n| audium_core::text::clean_multiline(n, organize::NOTE_MAX_CHARS))
+            && note.is_none()
+        {
+            summary.notes_set += 1;
+            writes.push(Write::Note {
+                book: lb.id,
+                note: n,
+            });
+        }
     }
 
     for c in &doc.collections {
@@ -717,6 +766,8 @@ pub fn apply_import(db: &mut Database, plan: &ImportPlan) -> Result<()> {
                 organize::set_override(&tx, *book, &o.field, &o.value, o.updated_at)?;
             }
             Write::Speed { book, speed } => playback::set_book_speed(&tx, *book, *speed)?,
+            Write::Rating { book, rating } => organize::set_rating(&tx, *book, Some(*rating))?,
+            Write::Note { book, note } => organize::set_note(&tx, *book, note)?,
             Write::Collection {
                 name,
                 created_at,

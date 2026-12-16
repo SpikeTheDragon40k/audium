@@ -11,9 +11,11 @@ QQC2.ToolButton {
     required property PlaybackSession session
     property bool enabledForBook: true
 
-    readonly property string remainingText: session.sleepEndOfChapter
-        ? i18nc("@info sleep timer", "End of chapter")
-        : TimeFormat.format(session.sleepRemainingMs)
+    readonly property string remainingText: !session.sleepEndOfChapter
+        ? TimeFormat.format(session.sleepRemainingMs)
+        : session.sleepChaptersLeft > 1
+        ? i18ncp("@info sleep timer", "%1 chapter", "%1 chapters", session.sleepChaptersLeft)
+        : i18nc("@info sleep timer", "End of chapter")
 
     icon.name: "clock"
     text: session.sleepActive ? remainingText : i18nc("@action:button", "Sleep Timer")
@@ -41,7 +43,15 @@ QQC2.ToolButton {
         }
         QQC2.MenuItem {
             text: i18nc("@action:inmenu", "End of Chapter")
-            onTriggered: button.session.sleepAtEndOfChapter()
+            onTriggered: button.session.sleepAtEndOfChapters(1)
+        }
+        Repeater {
+            model: [2, 3]
+            delegate: QQC2.MenuItem {
+                required property int modelData
+                text: i18nc("@action:inmenu", "End of %1 Chapters", modelData)
+                onTriggered: button.session.sleepAtEndOfChapters(modelData)
+            }
         }
         QQC2.MenuSeparator {
             visible: button.session.sleepActive

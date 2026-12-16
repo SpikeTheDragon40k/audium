@@ -204,6 +204,24 @@ void PlaybackController::setVolumeFactor(double factor)
     backendSetVolume(m_volume * m_volumeFactor);
 }
 
+void PlaybackController::setSkipSilence(bool enabled)
+{
+    if (m_skipSilence != enabled) {
+        m_skipSilence = enabled;
+        backendSetAudioEffects(m_skipSilence, m_voiceBoost);
+        Q_EMIT audioEffectsChanged();
+    }
+}
+
+void PlaybackController::setVoiceBoost(bool enabled)
+{
+    if (m_voiceBoost != enabled) {
+        m_voiceBoost = enabled;
+        backendSetAudioEffects(m_skipSilence, m_voiceBoost);
+        Q_EMIT audioEffectsChanged();
+    }
+}
+
 qint64 PlaybackController::position() const
 {
     return m_trackIndex < 0 ? 0 : trackStart(m_trackIndex) + m_trackPosition;
@@ -333,6 +351,13 @@ void PlaybackController::reportTrackFailed(int trackIndex, const QString &messag
 void PlaybackController::reportEndOfBook()
 {
     Q_EMIT endOfBook();
+}
+
+void PlaybackController::reportSilenceSkipped(qint64 savedMs)
+{
+    if (savedMs > 0) {
+        Q_EMIT silenceSkipped(savedMs);
+    }
 }
 
 void PlaybackController::rebuildChapters()

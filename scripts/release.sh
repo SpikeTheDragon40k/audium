@@ -4,11 +4,12 @@
 # Usage: scripts/release.sh <version>      e.g. scripts/release.sh 0.1.0
 #
 # Needs: a clean checkout of `main` with the tag v<version> on HEAD, the
-# version in CMakeLists.txt, packaging/linux/PKGBUILD, packaging/aur/PKGBUILD
+# version in Cargo.toml, CMakeLists.txt, packaging/linux/PKGBUILD, packaging/aur/PKGBUILD
 # and packaging/rpm/audium.spec, makepkg, Docker (scripts/build-packages.sh),
 # flatpak-builder (scripts/build-flatpak-bundle.sh), and gh (logged in) for
 # publishing. Output goes to dist/<version>/; the AUR files, with this
 # release's checksum, to dist/<version>/aur/ (pushed to the AUR by hand).
+# The GitHub release text is docs/releases/<version>.md when it exists.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,6 +24,7 @@ fail() { echo "release: $*" >&2; exit 1; }
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse "$tag^{commit}" 2>/dev/null)" ]] \
     || fail "tag $tag is not on HEAD (git tag -a $tag -m 'Audium $version')"
 grep -q "project(audium VERSION $version " CMakeLists.txt || fail "CMakeLists.txt is not at version $version"
+grep -q "^version = \"$version\"$" Cargo.toml || fail "Cargo.toml is not at version $version (the About page shows it)"
 grep -q "^pkgver=$version$" packaging/linux/PKGBUILD || fail "PKGBUILD is not at version $version"
 grep -q "^pkgver=$version$" packaging/aur/PKGBUILD || fail "packaging/aur/PKGBUILD is not at version $version"
 grep -q "^Version: *$version$" packaging/rpm/audium.spec || fail "packaging/rpm/audium.spec is not at version $version"
@@ -63,7 +65,9 @@ echo
 read -r -p "Publish $tag on GitHub with these files? [y/N] " answer
 if [[ "$answer" == [yY] ]]; then
     git push origin "$tag"
-    gh release create "$tag" --title "Audium $version" --notes "See ROADMAP.md for what this release contains." \
+    notes=(--notes "See ROADMAP.md for what this release contains.")
+    [[ -f "docs/releases/$version.md" ]] && notes=(--notes-file "docs/releases/$version.md")
+    gh release create "$tag" --title "Audium $version" "${notes[@]}" \
         "$dist"/audium-* "$dist"/audium_* "$dist/PKGBUILD" "$dist/SHA256SUMS"
 else
     echo "Not published. Install locally with: sudo pacman -U $dist/audium-$version-*.pkg.tar.zst"

@@ -194,6 +194,26 @@ Kirigami.ScrollablePage {
                         text: i18nc("@info volume percentage", "%1%", page.player.volume)
                     }
                 }
+                // Settings for every book, also in Settings → Playback.
+                QQC2.CheckBox {
+                    Kirigami.FormData.label: i18nc("@label", "Audio:")
+                    text: i18nc("@option:check", "Skip silences")
+                    focusPolicy: Qt.NoFocus
+                    checked: page.session.skipSilence
+                    onToggled: page.session.skipSilence = checked
+                    QQC2.ToolTip.text: i18nc("@info:tooltip", "Play long pauses fast")
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+                QQC2.CheckBox {
+                    text: i18nc("@option:check", "Voice boost")
+                    focusPolicy: Qt.NoFocus
+                    checked: page.session.voiceBoost
+                    onToggled: page.session.voiceBoost = checked
+                    QQC2.ToolTip.text: i18nc("@info:tooltip", "Make quiet narration louder and even out the volume")
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
             }
 
             Kirigami.ListSectionHeader {
